@@ -14,6 +14,7 @@ lessons: Stele KNOW-219..222.
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import json
 import math
@@ -117,8 +118,12 @@ class PoolMolecules(Dataset):
 
 
 @torch.no_grad()
-def predict_pool(model, pool_path: str, out_csv: str, target_columns, device, batch_size: int, num_workers: int) -> int:
-    """Write molecule_key + prediction_<column> for every pool molecule, in pool order."""
+def predict_pool(model, pool_path: str, out_csv: str, target_columns, device, batch_size: int, num_workers: int,
+                 fidelity: str = "gw") -> int:
+    """Write molecule_key + prediction_<column> for every pool molecule, in pool order.
+
+    fidelity="shots" reads the energies from the shots head (UMAExcitedState.add_shots_head).
+    """
     pool = dict(np.load(pool_path, allow_pickle=False))
     keys = [str(k) for k in pool["molecule_key"]]
     loader = DataLoader(PoolMolecules(pool), batch_size=batch_size, shuffle=False, num_workers=num_workers,
@@ -130,7 +135,7 @@ def predict_pool(model, pool_path: str, out_csv: str, target_columns, device, ba
         writer = csv.writer(stream)
         writer.writerow(["molecule_key", *[f"prediction_{c}" for c in target_columns]])
         for batch, _, rows in loader:
-            pred = model(batch.to(device)).float().cpu().numpy()
+            pred = model(batch.to(device), fidelity=fidelity).float().cpu().numpy()
             for row, values in zip(rows.tolist(), pred):
                 writer.writerow([keys[row], *(f"{v:.6f}" for v in values)])
                 written += 1
@@ -203,6 +208,10 @@ class UMAExcitedState(nn.Module):
     forward(batch, fidelity="aux"). aux_mode="heads": the fidelities share only the backbone.
     aux_mode="delta": the GW energies are the aux prediction plus a learned correction, so GW
     predictions for chemistry seen only in the aux data inherit the aux head's trend.
+
+    add_shots_head() (TASK-344, rich readout only) adds a third energy head for a few labels of another
+    target fidelity on chemistry the GW head already covers (e.g. QM8 CC2). It starts as a copy of the
+    GW energy head and is read with forward(batch, fidelity="shots"); GW outputs do not change.
     """
 
     def __init__(self, backbone, target_columns, target_mean, target_std, embed_dim: int = 128, head_hidden: int = 256,
@@ -235,6 +244,7 @@ class UMAExcitedState(nn.Module):
         self.register_buffer("target_std", torch.as_tensor(target_std, dtype=torch.float32))
         self.aux_mode = aux_mode if aux_columns else None
         self.aux_head = None
+        self.shots_head = None
         if self.aux_mode is not None:
             if readout != "rich" or aux_mode not in ("heads", "delta"):
                 raise ValueError("aux targets need readout='rich' and aux_mode 'heads' or 'delta'")
@@ -245,7 +255,14 @@ class UMAExcitedState(nn.Module):
             self.register_buffer("aux_std", torch.as_tensor(aux_std, dtype=torch.float32))
 
     def heads(self) -> list[nn.Module]:
-        return [h for h in (self.energy_head, self.oscillator_head, self.aux_head) if h is not None]
+        return [h for h in (self.energy_head, self.oscillator_head, self.aux_head, self.shots_head) if h is not None]
+
+    def add_shots_head(self) -> None:
+        """Add the shots head as a copy of the current GW energy head. Call it after loading the weights
+        to start from, and before building the optimizer and the EMA copy."""
+        if self.readout != "rich":
+            raise ValueError("a shots head needs readout='rich'")
+        self.shots_head = copy.deepcopy(self.energy_head)
 
     def rich_features(self, embedding) -> torch.Tensor:
         """Per-atom rich-readout input: invariants of the final embedding and the captured block outputs."""
@@ -261,7 +278,10 @@ class UMAExcitedState(nn.Module):
             per_atom = self.rich_features(embedding)
             if fidelity == "aux":
                 return self.aux_head(per_atom, node_batch, num_molecules) * self.aux_std + self.aux_mean
-            energy = self.energy_head(per_atom, node_batch, num_molecules)
+            if fidelity == "shots" and self.shots_head is None:
+                raise ValueError("fidelity='shots' needs add_shots_head()")
+            energy_head = self.shots_head if fidelity == "shots" else self.energy_head
+            energy = energy_head(per_atom, node_batch, num_molecules)
             out = per_atom.new_empty(num_molecules, len(self.target_columns))
             out[:, list(self.energy_indices)] = energy
             if self.oscillator_head is not None:
@@ -272,6 +292,8 @@ class UMAExcitedState(nn.Module):
                 aux = self.aux_head(per_atom, node_batch, num_molecules) * self.aux_std + self.aux_mean
                 out[:, e] = aux + energy * self.target_std[e] + (self.target_mean[e] - self.aux_mean)
             return out
+        if fidelity != "gw":
+            raise ValueError(f"fidelity {fidelity!r} needs readout='rich'")
         scalars = embedding["node_embedding"][:, 0, :].float()
         counts = torch.bincount(node_batch, minlength=num_molecules).clamp_min(1).unsqueeze(1).to(scalars.dtype)
 
@@ -382,7 +404,7 @@ def evaluate(model, loader, target_columns, loss_cfg, device, autocast_dtype=Non
     total_loss, total_n = 0.0, 0
     for batch, target, row in loader:
         batch, target = batch.to(device), target.to(device)
-        with torch.autocast("cuda", dtype=autocast_dtype, enabled=autocast_dtype is not None):
+        with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
             pred = model(batch)
         pred = pred.float()
         loss = qm9gwbse_loss(pred, target, target_columns, **loss_kwargs(loss_cfg))
@@ -413,7 +435,7 @@ def evaluate_aux(model, loader, device, autocast_dtype=None) -> float:
     model.eval()
     total, count = 0.0, 0
     for batch, target, _ in loader:
-        with torch.autocast("cuda", dtype=autocast_dtype, enabled=autocast_dtype is not None):
+        with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
             pred = model(batch.to(device), fidelity="aux")
         total += float((pred.float() - target.to(device)).abs().sum())
         count += target.numel()
@@ -494,7 +516,12 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     # shots (TASK-310): a few extra GW-labelled molecules (energy columns only, e.g. OE62H) for the GW
     # head: {packed_path, columns, weight, batch_size}. Every row of the file is used; each GW step is
     # followed by one shots step, so a small set is revisited many times per epoch.
+    # shots.head (TASK-344): "shared" (default) trains the GW energy head on the shots, which suits GW-level
+    # labels on new chemistry. "copy" trains a separate head that starts as a copy of the GW energy head,
+    # for labels of another fidelity on chemistry the GW data already covers (the GW head cannot hold two
+    # fidelities for the same kind of molecule). Read that head with post_inference `fidelity: shots`.
     shots_cfg = config.get("shots") or {}
+    shots_fidelity = {"shared": "gw", "copy": "shots"}[str(shots_cfg.get("head", "shared"))]
     shots_loader, shots_columns, shots_positions = None, None, None
     if shots_cfg:
         shots_arrays = dict(np.load(shots_cfg["packed_path"], allow_pickle=False))
@@ -533,6 +560,8 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     if init_checkpoint:
         model.load_state_dict(torch.load(init_checkpoint, map_location=device, weights_only=False)["model_state_dict"])
         print(f"initialised from {init_checkpoint}", flush=True)
+    if shots_fidelity == "shots":
+        model.add_shots_head()
 
     # inference: {pool_path, checkpoint_paths, out_csvs}: teacher predictions on an unlabeled pool, then exit.
     inference_cfg = config.get("inference") or {}
@@ -557,10 +586,13 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         train_cfg.get("layer_lr_decay"),
     )
     print("backbone LR groups: " + json.dumps([(g["name"], len(g["params"]), g["lr"]) for g in backbone_groups]), flush=True)
+    # Fused AdamW is 9% faster per step on an A40 than the foreach default, at no memory cost (KNOW-342).
+    fused_adamw = bool(train_cfg.get("fused_adamw", True)) and device.type == "cuda"
     optimizer = torch.optim.AdamW(
         backbone_groups
         + [{"params": head_params, "lr": float(train_cfg["head_lr"]),
-            "weight_decay": float(train_cfg.get("head_weight_decay", 1e-3)), "name": "heads"}]
+            "weight_decay": float(train_cfg.get("head_weight_decay", 1e-3)), "name": "heads"}],
+        fused=fused_adamw,
     )
     checkpoint_metric = str(train_cfg.get("checkpoint_metric", "val_loss"))
     ema_decay = train_cfg.get("ema_decay")
@@ -631,6 +663,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         "ema_decay": ema_decay,
         "head_init_seed": head_init_seed,
         "backbone_lr_groups": [(g["name"], g["lr"]) for g in backbone_groups],
+        "fused_adamw": fused_adamw,
     }
     print(json.dumps({k: summary[k] for k in ("split_sizes", "parameters", "gpu")}), flush=True)
 
@@ -642,7 +675,8 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     aux_iter = cycle(aux_loaders["train"]) if aux_cfg and epochs else None
     if shots_cfg:
         summary["shots"] = {"packed_path": shots_cfg["packed_path"], "columns": list(shots_columns),
-                            "weight": float(shots_cfg.get("weight", 1.0)), "molecules": len(shots_loader.dataset)}
+                            "weight": float(shots_cfg.get("weight", 1.0)), "molecules": len(shots_loader.dataset),
+                            "head": "copy" if shots_fidelity == "shots" else "shared"}
     shots_weight = float(shots_cfg.get("weight", 1.0))
     shots_iter = cycle(shots_loader) if shots_loader is not None and epochs else None
 
@@ -655,7 +689,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         running, seen, aux_running, aux_seen, shots_running, shots_seen = 0.0, 0, 0.0, 0, 0.0, 0
         for step, (batch, target, _) in enumerate(train_loader, start=1):
             batch, target = batch.to(device), target.to(device)
-            with torch.autocast("cuda", dtype=autocast_dtype, enabled=autocast_dtype is not None):
+            with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
                 pred = model(batch)
             loss = qm9gwbse_loss(pred.float(), target, target_columns, **loss_kwargs(loss_cfg))
             if not torch.isfinite(loss):
@@ -671,7 +705,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
                 # Separate backward pass, so peak memory stays at one batch.
                 aux_batch, aux_target, _ = next(aux_iter)
                 aux_batch, aux_target = aux_batch.to(device), aux_target.to(device)
-                with torch.autocast("cuda", dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
                     aux_pred = model(aux_batch, fidelity="aux")
                 aux_loss = qm9gwbse_loss(aux_pred.float(), aux_target, aux_columns, **loss_kwargs(loss_cfg))
                 if torch.isfinite(aux_loss):
@@ -681,8 +715,8 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
             if shots_iter is not None:
                 shot_batch, shot_target, _ = next(shots_iter)
                 shot_batch, shot_target = shot_batch.to(device), shot_target.to(device)
-                with torch.autocast("cuda", dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                    shot_pred = model(shot_batch)[:, shots_positions]
+                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                    shot_pred = model(shot_batch, fidelity=shots_fidelity)[:, shots_positions]
                 shot_loss = qm9gwbse_loss(shot_pred.float(), shot_target, shots_columns, **loss_kwargs(loss_cfg))
                 if torch.isfinite(shot_loss):
                     (shots_weight * shot_loss).backward()
@@ -772,12 +806,15 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         summary["aux"]["val_energy_eV_mae"] = evaluate_aux(model, aux_loaders["val"], device, autocast_dtype)
     # post_inference: {pool_path, out_csv} or a list of them: the selected model also predicts unlabeled
     # pools (TASK-287; lists since TASK-310). summary["post_inference"] mirrors the config's shape.
+    # An item's optional `fidelity: shots` reads the energies from the shots head (TASK-344).
     post_cfg = config.get("post_inference") or []
     done = []
     for item in [post_cfg] if isinstance(post_cfg, dict) else post_cfg:
+        fidelity = str(item.get("fidelity", "gw"))
         n = predict_pool(model, item["pool_path"], item["out_csv"], target_columns, device,
-                         int(item.get("batch_size", train_cfg["batch_size"])), int(train_cfg.get("num_workers", 8)))
-        done.append({"pool_path": item["pool_path"], "out_csv": item["out_csv"], "molecules": n})
+                         int(item.get("batch_size", train_cfg["batch_size"])), int(train_cfg.get("num_workers", 8)),
+                         fidelity=fidelity)
+        done.append({"pool_path": item["pool_path"], "out_csv": item["out_csv"], "molecules": n, "fidelity": fidelity})
     if done:
         summary["post_inference"] = done[0] if isinstance(post_cfg, dict) else done
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

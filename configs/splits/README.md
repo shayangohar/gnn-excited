@@ -21,3 +21,17 @@ Rules from this date on:
 - Results obtained before 2026-11-19 (he4, he5, the wave F few-shot study) used both halves; rerun them on
   the dev/test protocol before quoting them as held-out numbers.
 - Do not regenerate this file. If it must change, record why in Stele and keep the old hash.
+
+# QM8 CC2 dev/test halves (TASK-344, wave H)
+
+QM8 has no file here: its roles follow each molecule's QM9GWBSE split, fixed on 2026-11-29 before any
+fine-tune (`scripts/build_qm8_shots.py`).
+
+| Role | Rule |
+|---|---|
+| shot pool | QM8 molecules in the QM9GWBSE **train** split; few-shot labels come only from here |
+| dev | QM8 molecules in the QM9GWBSE **val** split; every decision is scored here |
+| test | QM8 molecules in the QM9GWBSE **test** split; locked, scored once per reported result |
+
+`data/processed/qm8_fewshot/folds.json` lists the dev and test keys and their sha256 (`split_sha256`).
+`scripts/fewshot_qm8_report.py` scores dev unless it is given `--half test --confirm-test`.

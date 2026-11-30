@@ -1,0 +1,88 @@
+# TASK-344 (wave H, DOC-327 D1): template for few-shot QM8 CC2 fine-tuning, a second target fidelity on
+# in-domain chemistry. scripts/build_qm8_shots.py fills checkpoint/metrics/summary paths, wandb name,
+# shots.packed_path and post_inference per draw and shot count (and drops `shots` for the k=0 control).
+# Same schedule as configs/uma_fewshot_oe62h.yaml: starts from uma_qm9gwbse_richind_he_heads_s17, keeps its
+# QM9GWBSE and heavy TD-DFT aux training, and adds one shots batch per GW step for a fixed 2 epochs.
+# Difference: `shots.head: copy`. The CC2 labels (E1, E2 as S1_eV, S2_eV) train a separate energy head that
+# starts as a copy of the GW head, because the QM8 molecules are QM9GWBSE chemistry and the GW head cannot
+# hold both fidelities for it. `fidelity: shots` in post_inference reads that head.
+model:
+  checkpoint_path: checkpoints/uma/checkpoints/uma-s-1p2p1.pt
+  head_hidden: 256
+  readout: rich
+  readout_layers: 1
+  lmax: 2
+dataset:
+  packed_path: data/processed/qm9gwbse/qm9gwbse_packed.npz
+targets:
+  columns:
+  - S1_eV
+  - log1p_S1_f
+  - S2_eV
+  - log1p_S2_f
+  - S3_eV
+  - log1p_S3_f
+  - S4_eV
+  - log1p_S4_f
+  - S5_eV
+  - log1p_S5_f
+loss:
+  type: qm9gwbse
+  energy_weight: 1.0
+  oscillator_weight: 1.0
+  gap_weight: 0.1
+  ordering_weight: 0.01
+training:
+  device: cuda
+  seed: 17
+  init_checkpoint: checkpoints/uma_qm9gwbse_richind_he_heads_s17.pt
+  epochs: 2
+  batch_size: 64
+  backbone_lr: 0.00005
+  head_lr: 0.0002
+  backbone_weight_decay: 0.0
+  head_weight_decay: 0.001
+  max_grad_norm: 1.0
+  bf16: false
+  mole_split_patch: true
+  fused_adamw: true
+  num_workers: 8
+  max_hours: 3
+  scheduler:
+    warmup_epochs: 0.2
+    start_factor: 0.1
+    min_factor: 0.01
+  checkpoint_path: checkpoints/fewshot_qm8/NAME.pt
+  metrics_csv_path: runs/fewshot_qm8/NAME.metrics.csv
+  summary_json_path: runs/fewshot_qm8/NAME.summary.json
+  checkpoint_metric: last_epoch
+  ema_decay: 0.999
+  layer_lr_decay: 0.85
+wandb:
+  enabled: true
+  entity: shayangohar2007-fresno-state
+  project: gnn-excited
+  name: fewshot_qm8_NAME
+  group: uma-wave-h-fewshot
+  tags:
+  - QM9GWBSE
+  - QM8-CC2
+  - few-shot
+  - multi-fidelity
+  - TASK-344
+aux:
+  packed_path: data/processed/pubchemqc_aux/heavy.npz
+  columns: [S1_eV, S2_eV, S3_eV, S4_eV, S5_eV]
+  mode: heads
+  weight: 1.0
+  batch_size: 32
+shots:
+  packed_path: SHOTS
+  columns: [S1_eV, S2_eV]
+  weight: 1.0
+  batch_size: 8
+  head: copy
+post_inference:
+  - pool_path: data/processed/qm8_fewshot/pool.npz
+    out_csv: runs/fewshot_qm8/qm8_NAME.csv
+    fidelity: shots
