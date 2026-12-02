@@ -413,6 +413,8 @@ def evaluate(model, loader, target_columns, loss_cfg, device, autocast_dtype=Non
         predictions.append(pred.cpu())
         targets.append(target.cpu())
         rows.append(row)
+    if not predictions:  # an empty split, e.g. a training file with no test molecules (TASK-350)
+        return {"loss": float("nan"), "molecules": 0}
     pred_all, target_all = torch.cat(predictions), torch.cat(targets)
     metrics = batch_mae(pred_all, target_all, tuple(target_columns))
     metrics["loss"] = total_loss / max(total_n, 1)
