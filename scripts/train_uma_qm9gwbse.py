@@ -212,6 +212,9 @@ class UMAExcitedState(nn.Module):
     add_shots_head() (TASK-344, rich readout only) adds a third energy head for a few labels of another
     target fidelity on chemistry the GW head already covers (e.g. QM8 CC2). It starts as a copy of the
     GW energy head and is read with forward(batch, fidelity="shots"); GW outputs do not change.
+
+    add_fidelity_head(name) (TASK-364, rich readout only) adds a named energy head for another simulator
+    (e.g. QM8 TD-DFT), also a copy of the GW energy head, read with forward(batch, fidelity=name).
     """
 
     def __init__(self, backbone, target_columns, target_mean, target_std, embed_dim: int = 128, head_hidden: int = 256,
@@ -245,6 +248,7 @@ class UMAExcitedState(nn.Module):
         self.aux_mode = aux_mode if aux_columns else None
         self.aux_head = None
         self.shots_head = None
+        self.fidelity_heads = nn.ModuleDict()  # empty: no state-dict keys, so older checkpoints still load
         if self.aux_mode is not None:
             if readout != "rich" or aux_mode not in ("heads", "delta"):
                 raise ValueError("aux targets need readout='rich' and aux_mode 'heads' or 'delta'")
@@ -255,7 +259,8 @@ class UMAExcitedState(nn.Module):
             self.register_buffer("aux_std", torch.as_tensor(aux_std, dtype=torch.float32))
 
     def heads(self) -> list[nn.Module]:
-        return [h for h in (self.energy_head, self.oscillator_head, self.aux_head, self.shots_head) if h is not None]
+        heads = (self.energy_head, self.oscillator_head, self.aux_head, self.shots_head, *self.fidelity_heads.values())
+        return [h for h in heads if h is not None]
 
     def add_shots_head(self) -> None:
         """Add the shots head as a copy of the current GW energy head. Call it after loading the weights
@@ -263,6 +268,15 @@ class UMAExcitedState(nn.Module):
         if self.readout != "rich":
             raise ValueError("a shots head needs readout='rich'")
         self.shots_head = copy.deepcopy(self.energy_head)
+
+    def add_fidelity_head(self, name: str) -> None:
+        """Add a named energy head as a copy of the current GW energy head. A head the starting checkpoint
+        already holds is added before loading it (the copy is then overwritten); a new one after."""
+        if self.readout != "rich":
+            raise ValueError("a fidelity head needs readout='rich'")
+        if name in ("gw", "aux", "shots") or name in self.fidelity_heads:
+            raise ValueError(f"fidelity head name {name!r} is reserved or repeated")
+        self.fidelity_heads[name] = copy.deepcopy(self.energy_head)
 
     def rich_features(self, embedding) -> torch.Tensor:
         """Per-atom rich-readout input: invariants of the final embedding and the captured block outputs."""
@@ -280,7 +294,14 @@ class UMAExcitedState(nn.Module):
                 return self.aux_head(per_atom, node_batch, num_molecules) * self.aux_std + self.aux_mean
             if fidelity == "shots" and self.shots_head is None:
                 raise ValueError("fidelity='shots' needs add_shots_head()")
-            energy_head = self.shots_head if fidelity == "shots" else self.energy_head
+            if fidelity == "shots":
+                energy_head = self.shots_head
+            elif fidelity in self.fidelity_heads:
+                energy_head = self.fidelity_heads[fidelity]
+            elif fidelity == "gw":
+                energy_head = self.energy_head
+            else:
+                raise ValueError(f"unknown fidelity {fidelity!r}; heads: gw, aux, shots, {sorted(self.fidelity_heads)}")
             energy = energy_head(per_atom, node_batch, num_molecules)
             out = per_atom.new_empty(num_molecules, len(self.target_columns))
             out[:, list(self.energy_indices)] = energy
@@ -539,6 +560,30 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
             **{**loader_kwargs, "batch_size": min(int(shots_cfg.get("batch_size", 8)), shots_rows.size),
                "num_workers": 2, "persistent_workers": True})
 
+    # fidelity_heads (TASK-364): extra named energy heads for other simulators on chemistry the GW data
+    # covers (e.g. QM8 TD-DFT): [{name, packed_path, columns, weight, batch_size, in_checkpoint}]. Each is a
+    # copy of the GW energy head. With packed_path the head trains on every row of that file, one batch per
+    # GW step (like shots); without it the head is only carried. in_checkpoint: true says init_checkpoint
+    # already holds the head. Read a head with post_inference `fidelity: <name>`.
+    fid_cfgs = list(config.get("fidelity_heads") or [])
+    fid_loaders: dict[str, tuple] = {}
+    for i, item in enumerate(fid_cfgs):
+        if not item.get("packed_path"):
+            continue
+        fid_arrays = dict(np.load(item["packed_path"], allow_pickle=False))
+        fid_available = [str(c) for c in fid_arrays["target_columns"]]
+        fid_columns = tuple(item.get("columns") or fid_available)
+        if any(c not in target_columns or not c.endswith("_eV") for c in fid_columns):
+            raise ValueError("fidelity head columns must be energy columns among the GW target columns")
+        fid_rows = np.arange(fid_arrays["targets"].shape[0])
+        fid_loader = DataLoader(
+            PackedMolecules(fid_arrays, fid_rows, np.asarray([fid_available.index(c) for c in fid_columns])),
+            shuffle=True, drop_last=True, generator=torch.Generator().manual_seed(seed + 3 + i),
+            **{**loader_kwargs, "batch_size": min(int(item.get("batch_size", 32)), fid_rows.size),
+               "num_workers": 2, "persistent_workers": True})
+        fid_loaders[str(item["name"])] = (fid_loader, fid_columns, [target_columns.index(c) for c in fid_columns],
+                                          float(item.get("weight", 1.0)))
+
     if bool(train_cfg.get("mole_split_patch", True)):
         patch_mole_split_forward()
     backbone = load_backbone(model_cfg["checkpoint_path"])
@@ -559,11 +604,17 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     # training.init_checkpoint (TASK-310): start from a trained model's full state (heads and buffers
     # included), e.g. to fine-tune. The model must be built with the same targets, readout and aux.
     init_checkpoint = train_cfg.get("init_checkpoint")
+    for item in fid_cfgs:
+        if item.get("in_checkpoint"):
+            model.add_fidelity_head(str(item["name"]))
     if init_checkpoint:
         model.load_state_dict(torch.load(init_checkpoint, map_location=device, weights_only=False)["model_state_dict"])
         print(f"initialised from {init_checkpoint}", flush=True)
     if shots_fidelity == "shots":
         model.add_shots_head()
+    for item in fid_cfgs:
+        if not item.get("in_checkpoint"):
+            model.add_fidelity_head(str(item["name"]))
 
     # inference: {pool_path, checkpoint_paths, out_csvs}: teacher predictions on an unlabeled pool, then exit.
     inference_cfg = config.get("inference") or {}
@@ -681,6 +732,18 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
                             "head": "copy" if shots_fidelity == "shots" else "shared"}
     shots_weight = float(shots_cfg.get("weight", 1.0))
     shots_iter = cycle(shots_loader) if shots_loader is not None and epochs else None
+    # training.shots_only (TASK-363): the GW batches only pace the schedule; the GW and aux losses give no
+    # gradient, so the shots are the only updates ("no replay").
+    shots_only = bool(train_cfg.get("shots_only", False))
+    if shots_only and shots_loader is None:
+        raise ValueError("training.shots_only needs a shots block")
+    summary["shots_only"] = shots_only
+    if fid_cfgs:
+        summary["fidelity_heads"] = [
+            {"name": str(item["name"]), "packed_path": item.get("packed_path"), "in_checkpoint": bool(item.get("in_checkpoint")),
+             "molecules": len(fid_loaders[str(item["name"])][0].dataset) if str(item["name"]) in fid_loaders else 0}
+            for item in fid_cfgs]
+    fid_iters = {name: cycle(loader) for name, (loader, _, _, _) in fid_loaders.items()} if epochs else {}
 
     history: list[dict[str, Any]] = []
     best_val, best_epoch, skipped = math.inf, None, 0
@@ -689,21 +752,27 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         model.train()
         epoch_start = time.perf_counter()
         running, seen, aux_running, aux_seen, shots_running, shots_seen = 0.0, 0, 0.0, 0, 0.0, 0
+        fid_running, fid_seen = {name: 0.0 for name in fid_iters}, {name: 0 for name in fid_iters}
         for step, (batch, target, _) in enumerate(train_loader, start=1):
-            batch, target = batch.to(device), target.to(device)
-            with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                pred = model(batch)
-            loss = qm9gwbse_loss(pred.float(), target, target_columns, **loss_kwargs(loss_cfg))
-            if not torch.isfinite(loss):
-                if not skip_nonfinite:
-                    raise FloatingPointError(f"non-finite training loss at epoch {epoch} step {step}")
-                skipped += 1
+            if shots_only:
                 optimizer.zero_grad(set_to_none=True)
-                scheduler.step()
-                continue
-            optimizer.zero_grad(set_to_none=True)
-            loss.backward()
-            if aux_iter is not None:
+            else:
+                batch, target = batch.to(device), target.to(device)
+                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                    pred = model(batch)
+                loss = qm9gwbse_loss(pred.float(), target, target_columns, **loss_kwargs(loss_cfg))
+                if not torch.isfinite(loss):
+                    if not skip_nonfinite:
+                        raise FloatingPointError(f"non-finite training loss at epoch {epoch} step {step}")
+                    skipped += 1
+                    optimizer.zero_grad(set_to_none=True)
+                    scheduler.step()
+                    continue
+                optimizer.zero_grad(set_to_none=True)
+                loss.backward()
+                running += float(loss) * target.size(0)
+                seen += target.size(0)
+            if aux_iter is not None and not shots_only:
                 # Separate backward pass, so peak memory stays at one batch.
                 aux_batch, aux_target, _ = next(aux_iter)
                 aux_batch, aux_target = aux_batch.to(device), aux_target.to(device)
@@ -714,6 +783,17 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
                     (aux_weight * aux_loss).backward()
                     aux_running += float(aux_loss) * aux_target.size(0)
                     aux_seen += aux_target.size(0)
+            for name, fid_iter in fid_iters.items():
+                _, fid_columns, fid_positions, fid_weight = fid_loaders[name]
+                fid_batch, fid_target, _ = next(fid_iter)
+                fid_batch, fid_target = fid_batch.to(device), fid_target.to(device)
+                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                    fid_pred = model(fid_batch, fidelity=name)[:, fid_positions]
+                fid_loss = qm9gwbse_loss(fid_pred.float(), fid_target, fid_columns, **loss_kwargs(loss_cfg))
+                if torch.isfinite(fid_loss):
+                    (fid_weight * fid_loss).backward()
+                    fid_running[name] += float(fid_loss) * fid_target.size(0)
+                    fid_seen[name] += fid_target.size(0)
             if shots_iter is not None:
                 shot_batch, shot_target, _ = next(shots_iter)
                 shot_batch, shot_target = shot_batch.to(device), shot_target.to(device)
@@ -730,11 +810,9 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
             scheduler.step()
             if ema is not None:
                 ema.update_parameters(model)
-            running += float(loss) * target.size(0)
-            seen += target.size(0)
             if step % int(train_cfg.get("log_every_steps", 200)) == 0:
                 rate = seen / (time.perf_counter() - epoch_start)
-                print(f"epoch {epoch} step {step}/{steps_per_epoch} loss {running / seen:.5f} {rate:.0f} mol/s", flush=True)
+                print(f"epoch {epoch} step {step}/{steps_per_epoch} loss {running / max(seen, 1):.5f} {rate:.0f} mol/s", flush=True)
         train_seconds = time.perf_counter() - epoch_start
         eval_model = ema.module if ema is not None else model
         val_metrics = evaluate(eval_model, val_loader, target_columns, loss_cfg, device, autocast_dtype)
@@ -757,6 +835,8 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
             record["epoch_seconds"] = time.perf_counter() - epoch_start
         if shots_iter is not None:
             record["shots_train_loss"] = shots_running / max(shots_seen, 1)
+        for name in fid_iters:
+            record[f"{name}_train_loss"] = fid_running[name] / max(fid_seen[name], 1)
         history.append(record)
         # checkpoint_metric "last_epoch" keeps the final epoch (a fixed fine-tuning schedule).
         selection_value = -float(epoch) if checkpoint_metric == "last_epoch" else record.get(checkpoint_metric)

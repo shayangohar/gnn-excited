@@ -19,6 +19,15 @@ GW-head predictions (qm8_k0.csv), fitted on the SAME k shots and applied to the 
                      the test half reuses the dev choice (TASK-350)
   finetune           the k-shot fine-tune of the GW-trained model
 
+Dev half only (TASK-363, scripts/build_wave_j.py; the test half was scored once in wave I and stays as it is):
+  uma_finetune_long  uma_finetune (hi learning rates) trained 8x longer with the checkpoint chosen on the
+                     held-back molecules (qm8_ctrlx_hi_d{d}_k{k}.csv), k = 400 and 1600
+  finetune_noreplay  the fine-tune with CC2-only updates: no GW or aux gradient (qm8_nr_d{d}_k{k}.csv).
+                     `same_updates_gw_init_vs_raw_init` compares it with the raw control at the same
+                     learning rates (ctrl_lo), which differs only in the starting weights
+  geometry_sensitivity  the fine-tune and k0 errors without the molecules whose QM8 SDF geometry differs
+                     from the packed QM9GWBSE geometry (scripts/qm8_geometry_mismatch.py; TASK-365)
+
 Errors are averaged over draws per molecule, then compared by paired bootstrap over molecules. Also reports
 the label-level relation between the fidelities on the held-out molecules (how far an affine map of the
 true GW labels gets), what the fine-tune does to the GW head (its error against the GW labels), the two
@@ -43,8 +52,21 @@ from head_to_head_report import paired_bootstrap, read_csv_columns
 STATES = ["S1_eV", "S2_eV"]
 PRED = [f"prediction_{c}" for c in STATES]
 ARMS = ("k0", "shift_global", "shift_per_state", "affine_per_state", "feature_ridge", "feature_ridge_uma",
-        "probe_uma", "uma_finetune", "finetune")
+        "probe_uma", "uma_finetune", "uma_finetune_long", "finetune_noreplay", "finetune")
+PREDICTED = ("finetune", "uma_finetune", "uma_finetune_long", "finetune_noreplay")  # arms read from a run's predictions
 LR_SETTINGS = ("lo", "hi")
+
+
+def training_curve(path: Path) -> dict | None:
+    """Best epoch and the held-back MAE along a run's metrics CSV: did a long control stop improving?"""
+    if not path.exists():
+        return None
+    with open(path, newline="", encoding="utf-8") as stream:
+        vals = [float(r["val_energy_eV_mae"]) for r in csv.DictReader(stream)]
+    if not vals:
+        return None
+    return {"epochs": len(vals), "best_epoch": int(np.argmin(vals)) + 1, "val_mae_best": float(min(vals)),
+            "val_mae_last": float(vals[-1]), "val_mae_at_half": float(vals[max(len(vals) // 2 - 1, 0)])}
 
 
 def probe(x_shot: np.ndarray, y_shot: np.ndarray, x_out: np.ndarray) -> np.ndarray:
@@ -55,12 +77,13 @@ def probe(x_shot: np.ndarray, y_shot: np.ndarray, x_out: np.ndarray) -> np.ndarr
 def compare_arms(p0_held: np.ndarray, y_held: np.ndarray, draws: list[dict], x_held: np.ndarray | None = None,
                  xu_held: np.ndarray | None = None) -> dict:
     """Rows per arm from several draws. Each draw: p0_shot, y_shot, finetune (held-out prediction); optional
-    x_shot (GW-trained features), xu_shot (raw UMA-S features), uma_finetune (held-out prediction)."""
+    x_shot (GW-trained features), xu_shot (raw UMA-S features) and held-out predictions of the other
+    PREDICTED arms (uma_finetune, uma_finetune_long, finetune_noreplay)."""
     errors: dict[str, list[np.ndarray]] = {arm: [] for arm in ARMS}
     signed: dict[str, list[float]] = {arm: [] for arm in ARMS}
     for draw in draws:
         for arm in ARMS:
-            if arm in ("finetune", "uma_finetune"):
+            if arm in PREDICTED:
                 if draw.get(arm) is None:
                     continue
                 pred = np.sort(draw[arm], axis=1)
@@ -133,6 +156,8 @@ def main() -> None:
     parser.add_argument("--rescore-test", action="store_true", help="allow overwriting an existing test report")
     parser.add_argument("--dev-report", default="runs/fewshot_qm8_report.json", help="test half: learning-rate choice")
     parser.add_argument("--report", default=None, help="default runs/fewshot_qm8_report.json (dev) or ..._test.json")
+    parser.add_argument("--geometry", default="data/processed/qm8_fewshot/geometry_mismatch.csv",
+                        help="scripts/qm8_geometry_mismatch.py output; adds geometry_sensitivity when present")
     args = parser.parse_args()
     if args.half == "test" and not args.confirm_test:
         raise SystemExit("--half test scores the locked half; pass --confirm-test (once per reported result)")
@@ -183,6 +208,13 @@ def main() -> None:
                          "corr_gw_cc2": [round(float(np.corrcoef(gw_held[:, n], y_held[:, n])[0, 1]), 4) for n in range(2)]},
               "gw_head_vs_gw_labels_mae_eV": {"k0": float(np.abs(p0_held - gw_held).mean())},
               "k": {}}
+    follow_up = args.half == "dev"  # the wave J arms are dev-only
+    flagged: set[str] = set()
+    if Path(args.geometry).exists():
+        with open(args.geometry, newline="", encoding="utf-8") as stream:
+            flagged = {r["molecule_key"] for r in csv.DictReader(stream) if r["status"] == "rmsd_above"}
+    kept = np.array([key not in flagged for key in held])
+    sensitivity, long_curves = {}, {}
     for k in manifest["ks"]:
         # uma_finetune: per learning-rate setting, the draw-averaged held-out error; dev picks, test reuses the pick
         ctrl = {lr: {d: run_dir / f"qm8_ctrl_{lr}_d{d}_k{k}.csv" for d in range(len(manifest["shots"]))} for lr in LR_SETTINGS}
@@ -202,10 +234,21 @@ def main() -> None:
                 continue
             chosen_shots = shots[str(k)]
             ctrl_path = ctrl[chosen][d] if chosen else None
+            extra = {"uma_finetune_long": run_dir / f"qm8_ctrlx_hi_d{d}_k{k}.csv",
+                     "finetune_noreplay": run_dir / f"qm8_nr_d{d}_k{k}.csv"} if follow_up else {}
             draws.append({"p0_shot": take(k0, chosen_shots), "y_shot": cc2(chosen_shots),
                           "x_shot": features(feats, chosen_shots), "xu_shot": features(feats_uma, chosen_shots),
                           "finetune": take(read_csv_columns(path, PRED), held),
-                          "uma_finetune": take(read_csv_columns(ctrl_path, PRED), held) if ctrl_path and ctrl_path.exists() else None})
+                          "uma_finetune": take(read_csv_columns(ctrl_path, PRED), held) if ctrl_path and ctrl_path.exists() else None,
+                          **{arm: take(read_csv_columns(p, PRED), held) if p.exists() else None for arm, p in extra.items()}})
+            if follow_up:
+                curve = training_curve(run_dir / f"ctrlx_hi_d{d}_k{k}.metrics.csv")
+                if curve:
+                    long_curves.setdefault(str(k), []).append(curve)
+                nr_gw = run_dir / f"qm8gw_nr_d{d}_k{k}.csv"
+                if nr_gw.exists():
+                    report["gw_head_vs_gw_labels_mae_eV"].setdefault(f"k{k}_noreplay_per_draw", []).append(
+                        float(np.abs(take(read_csv_columns(nr_gw, PRED), held) - gw_held).mean()))
             gw_path = run_dir / f"qm8gw_d{d}_k{k}.csv"
             if gw_path.exists():
                 gw_drift.append(float(np.abs(take(read_csv_columns(gw_path, PRED), held) - gw_held).mean()))
@@ -220,7 +263,29 @@ def main() -> None:
             rows["uma_finetune_lr"] = {"chosen": chosen, "chosen_on": "dev", "settings": ctrl_scores}
         if gw_drift:
             report["gw_head_vs_gw_labels_mae_eV"][f"k{k}"] = float(np.mean(gw_drift))
+        # Same updates, different start: GW-init with CC2-only updates against the raw control at the same
+        # learning rates (TASK-363).
+        noreplay = [d["finetune_noreplay"] for d in draws if d.get("finetune_noreplay") is not None]
+        raw_lo = [take(read_csv_columns(p, PRED), held) for p in ctrl["lo"].values() if p.exists()]
+        if noreplay and raw_lo:
+            e_gw = np.mean([np.abs(p - y_held) for p in noreplay], axis=0).mean(axis=1)
+            e_raw = np.mean([np.abs(p - y_held) for p in raw_lo], axis=0).mean(axis=1)
+            rows["same_updates_gw_init_vs_raw_init"] = {
+                "gw_init_E_agg_eV": float(e_gw.mean()), "raw_init_E_agg_eV": float(e_raw.mean()),
+                "diff_eV": float(e_gw.mean() - e_raw.mean()), "ci95": paired_bootstrap(e_gw, e_raw), "learning_rates": "lo"}
+        if flagged:
+            ft_err = np.mean([np.abs(d["finetune"] - y_held) for d in draws], axis=0)
+            sensitivity[str(k)] = {"finetune_E_agg_eV": float(ft_err.mean()), "finetune_kept_E_agg_eV": float(ft_err[kept].mean()),
+                                   "k0_kept_E_agg_eV": float(np.abs(p0_held - y_held)[kept].mean())}
         report["k"][str(k)] = rows
+    for key in [name for name in report["gw_head_vs_gw_labels_mae_eV"] if name.endswith("_noreplay_per_draw")]:
+        values = report["gw_head_vs_gw_labels_mae_eV"].pop(key)
+        report["gw_head_vs_gw_labels_mae_eV"][key.replace("_per_draw", "")] = float(np.mean(values))
+    if long_curves:
+        report["uma_finetune_long_training"] = long_curves
+    if flagged:
+        report["geometry_sensitivity"] = {"threshold_A": 0.05, "flagged_total": len(flagged),
+                                          "flagged_in_half": int((~kept).sum()), "k": sensitivity}
 
     # Full-data runs: every shot-pool molecule but the held-back ones.
     full, full_err = {}, {}
@@ -251,6 +316,17 @@ def main() -> None:
                 need = labels_to_match(curve, rows["finetune"]["E_agg_eV"])
                 report["labels_uma_finetune_needs"][k] = {"to_match_finetune_E_agg_eV": rows["finetune"]["E_agg_eV"],
                                                           "labels": need, "ratio": need / int(k) if need else None}
+    # The same with the better of the short and the long control at each k (TASK-363).
+    if any("uma_finetune_long" in rows for rows in report["k"].values()):
+        best = [(int(k), min(rows[a]["E_agg_eV"] for a in ("uma_finetune", "uma_finetune_long") if a in rows))
+                for k, rows in report["k"].items() if "uma_finetune" in rows]
+        if "full_uma" in full and controls.get("full_molecules"):
+            best.append((int(controls["full_molecules"]), full["full_uma"]["E_agg_eV"]))
+        report["labels_uma_finetune_needs_long"] = {}
+        for k, rows in report["k"].items():
+            if "finetune" in rows:
+                need = labels_to_match(best, rows["finetune"]["E_agg_eV"])
+                report["labels_uma_finetune_needs_long"][k] = {"labels": need, "ratio": need / int(k) if need else None}
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -272,6 +348,12 @@ def main() -> None:
         print("full data:", json.dumps(full))
     if report.get("labels_uma_finetune_needs"):
         print("labels uma_finetune needs to match finetune:", json.dumps(report["labels_uma_finetune_needs"]))
+    for name in ("labels_uma_finetune_needs_long", "uma_finetune_long_training", "geometry_sensitivity"):
+        if report.get(name):
+            print(f"{name}:", json.dumps(report[name]))
+    for k, rows in report["k"].items():
+        if "same_updates_gw_init_vs_raw_init" in rows:
+            print(f"k={k} same updates, GW-init vs raw-init:", json.dumps(rows["same_updates_gw_init_vs_raw_init"]))
 
 
 if __name__ == "__main__":

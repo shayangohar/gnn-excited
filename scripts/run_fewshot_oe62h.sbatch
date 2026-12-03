@@ -18,6 +18,7 @@
 # TASK-310 wave F (bet B follow-up, KNOW-307): one few-shot OE62H fine-tune per array task. Task i
 # runs line i+1 of runs/fewshot_oe62h/configs/configs.txt (scripts/build_oe62h_shots.py; line 1 is the
 # k=0 control). The 1.1 GB checkpoint is deleted after a successful run: only the predictions are kept.
+# LIST=<file> names another config list; KEEP=1 keeps the checkpoint (wave J source models, TASK-364).
 set -euo pipefail
 cd /projects/bhzu/gnn-excited
 mkdir -p runs/fewshot_oe62h checkpoints/fewshot_oe62h
@@ -32,5 +33,5 @@ CONFIG=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" ${LIST:-runs/fewshot_oe62h/confi
 echo "config $CONFIG"
 python scripts/train_uma_qm9gwbse.py --config "$CONFIG"
 CKPT=$(python -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['training']['checkpoint_path'])" "$CONFIG")
-rm -f "$CKPT"
+[ -n "${KEEP:-}" ] || rm -f "$CKPT"
 echo FEWSHOT_DONE

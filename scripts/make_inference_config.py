@@ -78,6 +78,9 @@ def smoke_config(config: dict, out_dir: str, molecules: int = 16, pool_molecules
     if cfg.get("aux"):
         cfg["aux"]["packed_path"] = truncate_file(cfg["aux"]["packed_path"], out / "aux.npz", molecules)
         cfg["aux"]["batch_size"] = 8
+    for item in cfg.get("fidelity_heads") or []:
+        if item.get("packed_path"):
+            item["batch_size"] = 8
     post = cfg.get("post_inference")
     if post:
         items = [post] if isinstance(post, dict) else post
@@ -107,8 +110,12 @@ def main() -> None:
     parser.add_argument("--pool-molecules", type=int, default=16)
     parser.add_argument("--pool-tail", action="store_true",
                         help="with --smoke: take the pool molecules from the end of the pool (e.g. the dimers)")
+    parser.add_argument("--init-checkpoint",
+                        help="replace training.init_checkpoint (e.g. a smoke checkpoint standing in for a run that has not trained yet)")
     args = parser.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    if args.init_checkpoint:
+        cfg["training"]["init_checkpoint"] = args.init_checkpoint
     if args.pool:
         cfg = inference_config(cfg, args.pool, args.checkpoint, args.out, args.batch_size)
     if args.smoke:

@@ -50,6 +50,11 @@ def build_model(args, arrays) -> UMAExcitedState:
                             aux_columns=aux["columns"] if aux else None, aux_mean=np.zeros(aux_n), aux_std=np.ones(aux_n),
                             aux_mode=aux.get("mode", "heads") if aux else "heads")
     if not args.pretrained:
+        # Extra energy heads of the checkpoint (TASK-344 shots head, TASK-364 simulator heads): the state loads strictly.
+        for item in config.get("fidelity_heads") or []:
+            model.add_fidelity_head(str(item["name"]))
+        if str((config.get("shots") or {}).get("head", "shared")) == "copy":
+            model.add_shots_head()
         state = torch.load(args.checkpoint, map_location="cpu", weights_only=False)["model_state_dict"]
         model.load_state_dict(state)
     return model
