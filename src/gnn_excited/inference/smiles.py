@@ -1,4 +1,8 @@
-﻿from __future__ import annotations
+﻿"""LEGACY: SMILES -> one RDKit conformer -> the early DimeNet++ S1 baseline (QCDGE labels).
+
+Not the production model. Production inference (S1-S5, T1-T5, XYZ or SMILES input) is scripts/predict.py.
+"""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -82,7 +86,7 @@ def load_model(checkpoint_path: str | Path, device: str = "cpu"):
 
 
 def predict_smiles(smiles: str, checkpoint_path: str | Path, device: str = "cpu", seed: int = 17) -> dict[str, Any]:
-    """Predict S1 energy and oscillator strength from a SMILES string."""
+    """Predict S1 energy and oscillator strength from a SMILES string with the legacy DimeNet++ baseline."""
     if _TORCH_IMPORT_ERROR is not None:
         raise ModuleNotFoundError("Inference requires torch and torch_geometric.") from _TORCH_IMPORT_ERROR
     geometry = smiles_to_geometry(smiles, seed=seed)
@@ -95,6 +99,7 @@ def predict_smiles(smiles: str, checkpoint_path: str | Path, device: str = "cpu"
     with torch.no_grad():
         pred = model(batch.z, batch.pos, batch.batch).view(-1, 2)[0]
     return {
+        "model": "legacy DimeNet++ S1 baseline (not the production model; see scripts/predict.py)",
         "smiles": geometry.smiles,
         "s1_energy_ev": float(pred[0].cpu()),
         "s1_oscillator_strength": float(torch.expm1(pred[1]).clamp_min(0).cpu()),

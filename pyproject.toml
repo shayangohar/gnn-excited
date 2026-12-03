@@ -35,7 +35,7 @@ build-qcdge-manifest = "gnn_excited.cli.build_manifest:main"
 build-qm9gwbse = "gnn_excited.cli.build_qm9gwbse:main"
 audit-qcdge-data = "gnn_excited.cli.audit_data:main"
 train-dimenet = "gnn_excited.cli.train_dimenet:main"
-predict-smiles = "gnn_excited.cli.predict_smiles:main"
+legacy-dimenet-predict-smiles = "gnn_excited.cli.legacy_predict_smiles:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
