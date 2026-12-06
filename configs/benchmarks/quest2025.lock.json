@@ -1,0 +1,4633 @@
+{
+ "benchmark": "quest2025",
+ "source": {
+  "repository": "https://github.com/pfloos/QUESTDB",
+  "paper": "arXiv:2506.11590",
+  "licence": "CC BY-SA 4.0",
+  "raw_dir": "QUESTDB",
+  "reference_field": "TBE/AVTZ"
+ },
+ "rules": {
+  "subsets": [
+   "MAIN",
+   "CHROM",
+   "BIO"
+  ],
+  "elements": [
+   "H",
+   "B",
+   "C",
+   "N",
+   "O",
+   "F",
+   "Si",
+   "P",
+   "S",
+   "Cl",
+   "Br"
+  ],
+  "min_distance_A": 0.9,
+  "primary_group": "10 or more heavy atoms",
+  "S1_T1": "lowest listed absorption state of the spin by TBE/AVTZ (Spin field); scored only if V/R is V",
+  "secondary": [
+   "assignment bound over the lowest 5 listed valence singlets",
+   "f of S1",
+   "Safe = Y subset"
+  ],
+  "route": "scripts/predict.py --xyz --geometry dft (he5) on the QUEST geometry; id = xyz file stem",
+  "scoring": "once, with --confirm-final, after the method choices are frozen"
+ },
+ "counts": {
+  "kept": 133,
+  "excluded": {
+   "unsupported element": 1,
+   "non-default geometry": 4,
+   "charged": 5
+  },
+  "groups": {
+   "primary": {
+    "molecules": 30,
+    "S1_scored": 29,
+    "T1_scored": 27
+   },
+   "small_heavy_element": {
+    "molecules": 25,
+    "S1_scored": 24,
+    "T1_scored": 15
+   },
+   "small_chonf": {
+    "molecules": 78,
+    "S1_scored": 67,
+    "T1_scored": 75
+   }
+  },
+  "small_chonf_qm9gwbse": {
+   "member": 39,
+   "not_member": 37,
+   "unresolved": 2
+  }
+ },
+ "molecules": [
+  {
+   "id": "acetaldehyde",
+   "name": "Acetaldehyde",
+   "subset": "MAIN",
+   "formula": "C2H4O",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/acetaldehyde.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Acetaldehyde.json",
+   "qm9gwbse": "member:11"
+  },
+  {
+   "id": "acetone",
+   "name": "Acetone",
+   "subset": "MAIN",
+   "formula": "C3H6O",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/acetone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Acetone.json",
+   "qm9gwbse": "member:18"
+  },
+  {
+   "id": "acetylene_1",
+   "name": "Acetylene",
+   "subset": "MAIN",
+   "formula": "C2H2",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/acetylene_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma_u^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3\\Sigma_u^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Acetylene.json",
+   "qm9gwbse": "member:4"
+  },
+  {
+   "id": "acrolein",
+   "name": "Acrolein",
+   "subset": "MAIN",
+   "formula": "C3H4O",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/acrolein.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "data": "data/json/MAIN/Acrolein.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "aminobenzonitrile",
+   "name": "Aminobenzonitrile",
+   "subset": "MAIN",
+   "formula": "C7H6N2",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/aminobenzonitrile.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Aminobenzonitrile.json",
+   "qm9gwbse": "member:28647"
+  },
+  {
+   "id": "ammonia",
+   "name": "Ammonia",
+   "subset": "MAIN",
+   "formula": "H3N",
+   "heavy_atoms": 1,
+   "elements": [
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/ammonia.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_1",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_1",
+    "character": "R",
+    "scored": false
+   },
+   "valence_singlets": [],
+   "data": "data/json/MAIN/Ammonia.json",
+   "qm9gwbse": "member:2"
+  },
+  {
+   "id": "aniline",
+   "name": "Aniline",
+   "subset": "MAIN",
+   "formula": "C6H7N",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/aniline.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Aniline.json",
+   "qm9gwbse": "member:940"
+  },
+  {
+   "id": "azanaphthalene",
+   "name": "Aza-naphthalene",
+   "subset": "MAIN",
+   "formula": "C6H4N4",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/azanaphthalene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3g}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 13,
+    "state": "^3B_{3g}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Aza-naphthalene.json"
+  },
+  {
+   "id": "azulene",
+   "name": "Azulene",
+   "subset": "MAIN",
+   "formula": "C10H8",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/azulene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "data": "data/json/MAIN/Azulene.json"
+  },
+  {
+   "id": "BF",
+   "name": "BF",
+   "subset": "MAIN",
+   "formula": "BF",
+   "heavy_atoms": 2,
+   "elements": [
+    "B",
+    "F"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/BF.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/BF.json"
+  },
+  {
+   "id": "BH_1",
+   "name": "BH",
+   "subset": "MAIN",
+   "formula": "BH",
+   "heavy_atoms": 1,
+   "elements": [
+    "B",
+    "H"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/BH_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/BH.json"
+  },
+  {
+   "id": "benzene",
+   "name": "Benzene",
+   "subset": "MAIN",
+   "formula": "C6H6",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/benzene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{2u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 9,
+    "state": "^3B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    6,
+    7,
+    8
+   ],
+   "data": "data/json/MAIN/Benzene.json",
+   "qm9gwbse": "member:214"
+  },
+  {
+   "id": "benzonitrile",
+   "name": "Benzonitrile",
+   "subset": "MAIN",
+   "formula": "C7H5N",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/benzonitrile.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^1A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    5,
+    6
+   ],
+   "data": "data/json/MAIN/Benzonitrile.json",
+   "qm9gwbse": "member:5347"
+  },
+  {
+   "id": "benzoquinone",
+   "name": "Benzoquinone",
+   "subset": "MAIN",
+   "formula": "C6H4O2",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/benzoquinone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 15,
+    "state": "^3B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    2,
+    5
+   ],
+   "data": "data/json/MAIN/Benzoquinone.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "benzothiadiazole",
+   "name": "Benzothiadiazole",
+   "subset": "MAIN",
+   "formula": "C6H4N2S",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/benzothiadiazole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Benzothiadiazole.json"
+  },
+  {
+   "id": "Benzoxadiazole",
+   "name": "Benzoxadiazole",
+   "subset": "MAIN",
+   "formula": "C6H4N2O",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/Benzoxadiazole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Benzoxadiazole.json",
+   "qm9gwbse": "member:130492"
+  },
+  {
+   "id": "borole",
+   "name": "Borole",
+   "subset": "MAIN",
+   "formula": "C4H5B",
+   "heavy_atoms": 5,
+   "elements": [
+    "B",
+    "C",
+    "H"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/borole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    2,
+    5
+   ],
+   "data": "data/json/MAIN/Borole.json"
+  },
+  {
+   "id": "butadiene",
+   "name": "Butadiene",
+   "subset": "MAIN",
+   "formula": "C4H6",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/butadiene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Butadiene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "CCl2",
+   "name": "CCl2",
+   "subset": "MAIN",
+   "formula": "CCl2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "Cl"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/CCl2.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/CCl2.json"
+  },
+  {
+   "id": "CClF",
+   "name": "CClF",
+   "subset": "MAIN",
+   "formula": "CClF",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "Cl",
+    "F"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/CClF.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/CClF.json"
+  },
+  {
+   "id": "CF2",
+   "name": "CF2",
+   "subset": "MAIN",
+   "formula": "CF2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "F"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/CF2.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/CF2.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "carbon_dimer",
+   "name": "Carbon dimer",
+   "subset": "MAIN",
+   "formula": "C2",
+   "heavy_atoms": 2,
+   "elements": [
+    "C"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbon_dimer.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3\\Pi_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Carbon_dimer.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "carbon_dioxide",
+   "name": "Carbon dioxyde",
+   "subset": "MAIN",
+   "formula": "CO2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbon_dioxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi_g",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3\\Sigma_u^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    2,
+    7
+   ],
+   "data": "data/json/MAIN/Carbon_dioxyde.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "carbon_monoxide",
+   "name": "Carbon monoxide",
+   "subset": "MAIN",
+   "formula": "CO",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbon_monoxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Carbon_monoxide.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "carbon_trimer",
+   "name": "Carbon trimer",
+   "subset": "MAIN",
+   "formula": "C3",
+   "heavy_atoms": 3,
+   "elements": [
+    "C"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbon_trimer.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3Pi_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Carbon_trimer.json",
+   "qm9gwbse": "unresolved"
+  },
+  {
+   "id": "carbonic_acid",
+   "name": "Carbonic acid",
+   "subset": "MAIN",
+   "formula": "CH2O3",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbonic_acid.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    5
+   ],
+   "data": "data/json/MAIN/Carbonic_acid.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "carbonyl_fluoride",
+   "name": "Carbonyl fluoride",
+   "subset": "MAIN",
+   "formula": "CF2O",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "F",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/carbonyl_fluoride.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Carbonyl_fluoride.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "chlorobenzene",
+   "name": "Chlorobenzene",
+   "subset": "MAIN",
+   "formula": "C6H5Cl",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "Cl",
+    "H"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/chlorobenzene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    5,
+    6
+   ],
+   "data": "data/json/MAIN/Chlorobenzene.json"
+  },
+  {
+   "id": "Criegee_intermediate",
+   "name": "Criegee Interm.",
+   "subset": "MAIN",
+   "formula": "CH2O2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/Criegee_intermediate.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Criegee_Intermediate.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "cyanoacetylene_1",
+   "name": "Cyanoacetylene",
+   "subset": "MAIN",
+   "formula": "C3HN",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyanoacetylene_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3\\Sigma^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Cyanoacetylene.json",
+   "qm9gwbse": "member:24"
+  },
+  {
+   "id": "cyanoformaldehyde",
+   "name": "Cyanoformaldehyde",
+   "subset": "MAIN",
+   "formula": "C2HNO",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyanoformaldehyde.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Cyanoformaldehyde.json",
+   "qm9gwbse": "member:27"
+  },
+  {
+   "id": "cyanogen_1",
+   "name": "Cyanogen",
+   "subset": "MAIN",
+   "formula": "C2N2",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyanogen_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma_u^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3\\Sigma_u^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Cyanogen.json",
+   "qm9gwbse": "member:25"
+  },
+  {
+   "id": "cyclobutadiene",
+   "name": "Cyclobutadiene",
+   "subset": "MAIN",
+   "formula": "C4H4",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyclobutadiene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Cyclobutadiene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "cyclopentadiene",
+   "name": "Cyclopentadiene",
+   "subset": "MAIN",
+   "formula": "C5H6",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyclopentadiene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    5
+   ],
+   "data": "data/json/MAIN/Cyclopentadiene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "cyclopentadienethione",
+   "name": "Cyclopentadienethione",
+   "subset": "MAIN",
+   "formula": "C5H4S",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/cyclopentadienethione.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "data": "data/json/MAIN/Cyclopentadienethione.json"
+  },
+  {
+   "id": "cyclopentadienone",
+   "name": "Cyclopentadienone",
+   "subset": "MAIN",
+   "formula": "C5H4O",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyclopentadienone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "data": "data/json/MAIN/Cyclopentadienone.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "cyclopropene",
+   "name": "Cyclopropene",
+   "subset": "MAIN",
+   "formula": "C3H4",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyclopropene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Cyclopropene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "cyclopropenethione",
+   "name": "Cyclopropenethione",
+   "subset": "MAIN",
+   "formula": "C3H2S",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/cyclopropenethione.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "data": "data/json/MAIN/Cyclopropenethione.json"
+  },
+  {
+   "id": "cyclopropenone",
+   "name": "Cyclopropenone",
+   "subset": "MAIN",
+   "formula": "C3H2O",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cyclopropenone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 11,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    7,
+    10
+   ],
+   "data": "data/json/MAIN/Cyclopropenone.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "diacetylene",
+   "name": "Diacetylene",
+   "subset": "MAIN",
+   "formula": "C4H2",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/diacetylene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma_u^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3\\Sigma_u^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Diacetylene.json",
+   "qm9gwbse": "member:23"
+  },
+  {
+   "id": "diazete",
+   "name": "Diazete",
+   "subset": "MAIN",
+   "formula": "C2H2N2",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/diazete.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3A_g",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    6,
+    3
+   ],
+   "data": "data/json/MAIN/Diazete.json",
+   "qm9gwbse": "unresolved"
+  },
+  {
+   "id": "diazirine",
+   "name": "Diazirine",
+   "subset": "MAIN",
+   "formula": "CH2N2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/diazirine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Diazirine.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "diazomethane_1",
+   "name": "Diazomethane",
+   "subset": "MAIN",
+   "formula": "CH2N2",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/diazomethane_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Diazomethane.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "difluorodiazirine",
+   "name": "Difluorodiazirine",
+   "subset": "MAIN",
+   "formula": "CF2N2",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "F",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/difluorodiazirine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Difluorodiazirine.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "dimethylaminobenzonitrile_1",
+   "name": "Dimethylaminobenzonitrile",
+   "subset": "MAIN",
+   "formula": "C9H10N2",
+   "heavy_atoms": 11,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/dimethylaminobenzonitrile_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Dimethylaminobenzonitrile.json"
+  },
+  {
+   "id": "dimethylaniline",
+   "name": "Dimethylaniline",
+   "subset": "MAIN",
+   "formula": "C8H11N",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/dimethylaniline.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    5
+   ],
+   "data": "data/json/MAIN/Dimethylaniline.json",
+   "qm9gwbse": "member:26284"
+  },
+  {
+   "id": "dinitrogen",
+   "name": "Dinitrogen",
+   "subset": "MAIN",
+   "formula": "N2",
+   "heavy_atoms": 2,
+   "elements": [
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/dinitrogen.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi_g",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3\\Sigma_u^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Dinitrogen.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "ethylene",
+   "name": "Ethylene",
+   "subset": "MAIN",
+   "formula": "C2H4",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/ethylene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3u}",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    3
+   ],
+   "data": "data/json/MAIN/Ethylene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "fluorobenzene",
+   "name": "Fluorobenzene",
+   "subset": "MAIN",
+   "formula": "C6H5F",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "F",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/fluorobenzene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    6,
+    7
+   ],
+   "data": "data/json/MAIN/Fluorobenzene.json",
+   "qm9gwbse": "member:4208"
+  },
+  {
+   "id": "formaldehyde_1",
+   "name": "Formaldehyde",
+   "subset": "MAIN",
+   "formula": "CH2O",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/formaldehyde_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    5,
+    6,
+    7
+   ],
+   "data": "data/json/MAIN/Formaldehyde.json",
+   "qm9gwbse": "member:6"
+  },
+  {
+   "id": "formamide",
+   "name": "Formamide",
+   "subset": "MAIN",
+   "formula": "CH3NO",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/formamide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Formamide.json",
+   "qm9gwbse": "member:12"
+  },
+  {
+   "id": "formylfluoride",
+   "name": "Formylfluoride",
+   "subset": "MAIN",
+   "formula": "CHFO",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "F",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/formylfluoride.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Formylfluoride.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "furan",
+   "name": "Furan",
+   "subset": "MAIN",
+   "formula": "C4H4O",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/furan.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Furan.json",
+   "qm9gwbse": "member:52"
+  },
+  {
+   "id": "furofuran",
+   "name": "Furofuran",
+   "subset": "MAIN",
+   "formula": "C6H4O2",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/furofuran.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_u",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    4
+   ],
+   "data": "data/json/MAIN/Furofuran.json",
+   "qm9gwbse": "member:5661"
+  },
+  {
+   "id": "glyoxal",
+   "name": "Glyoxal",
+   "subset": "MAIN",
+   "formula": "C2H2O2",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/glyoxal.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Glyoxal.json",
+   "qm9gwbse": "member:28"
+  },
+  {
+   "id": "HCCl",
+   "name": "HCCl",
+   "subset": "MAIN",
+   "formula": "CHCl",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "Cl",
+    "H"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/HCCl.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/HCCl.json"
+  },
+  {
+   "id": "HCF",
+   "name": "HCF",
+   "subset": "MAIN",
+   "formula": "CHF",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "F",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/HCF.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/HCF.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "HCN",
+   "name": "HCN",
+   "subset": "MAIN",
+   "formula": "CHN",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/HCN.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3\\Sigma^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/HCN.json",
+   "qm9gwbse": "member:5"
+  },
+  {
+   "id": "HCP",
+   "name": "HCP",
+   "subset": "MAIN",
+   "formula": "CHP",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "P"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/HCP.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Sigma^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3\\Sigma^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/HCP.json"
+  },
+  {
+   "id": "HNC",
+   "name": "HNC",
+   "subset": "MAIN",
+   "formula": "CHN",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/HNC.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/HNC.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "HPO",
+   "name": "HPO",
+   "subset": "MAIN",
+   "formula": "HOP",
+   "heavy_atoms": 2,
+   "elements": [
+    "H",
+    "O",
+    "P"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/HPO.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/HPO.json"
+  },
+  {
+   "id": "HPS",
+   "name": "HPS",
+   "subset": "MAIN",
+   "formula": "HPS",
+   "heavy_atoms": 2,
+   "elements": [
+    "H",
+    "P",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/HPS.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/HPS.json"
+  },
+  {
+   "id": "HSiF",
+   "name": "HSiF",
+   "subset": "MAIN",
+   "formula": "FHSi",
+   "heavy_atoms": 2,
+   "elements": [
+    "F",
+    "H",
+    "Si"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/HSiF.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/HSiF.json"
+  },
+  {
+   "id": "hexatriene",
+   "name": "Hexatriene",
+   "subset": "MAIN",
+   "formula": "C6H8",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/hexatriene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Hexatriene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "hydrogen_chloride",
+   "name": "Hydrogen chloride",
+   "subset": "MAIN",
+   "formula": "ClH",
+   "heavy_atoms": 1,
+   "elements": [
+    "Cl",
+    "H"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/hydrogen_chloride.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1\\Pi",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Hydrogen_chloride.json"
+  },
+  {
+   "id": "hydrogen_peroxide",
+   "name": "Hydrogen peroxide",
+   "subset": "MAIN",
+   "formula": "H2O2",
+   "heavy_atoms": 2,
+   "elements": [
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/hydrogen_peroxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Hydrogen_peroxide.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "hydrogen_sulfide",
+   "name": "Hydrogen sulfide",
+   "subset": "MAIN",
+   "formula": "H2S",
+   "heavy_atoms": 1,
+   "elements": [
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/hydrogen_sulfide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A_2",
+    "character": "R",
+    "scored": false
+   },
+   "valence_singlets": [],
+   "data": "data/json/MAIN/Hydrogen_sulfide.json"
+  },
+  {
+   "id": "imidazole",
+   "name": "Imidazole",
+   "subset": "MAIN",
+   "formula": "C3H4N2",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/imidazole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Imidazole.json",
+   "qm9gwbse": "member:51"
+  },
+  {
+   "id": "isobutene",
+   "name": "Isobutene",
+   "subset": "MAIN",
+   "formula": "C4H8",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/isobutene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [],
+   "data": "data/json/MAIN/Isobutene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "ketene_1",
+   "name": "Ketene",
+   "subset": "MAIN",
+   "formula": "C2H2O",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/ketene_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Ketene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "maleimide",
+   "name": "Maleimide",
+   "subset": "MAIN",
+   "formula": "C4H3NO2",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/maleimide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Maleimide.json",
+   "qm9gwbse": "member:1822"
+  },
+  {
+   "id": "methanimine",
+   "name": "Methanimine",
+   "subset": "MAIN",
+   "formula": "CH3N",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/methanimine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Methanimine.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "methylenecyclopropene",
+   "name": "Methylenecyclopropene",
+   "subset": "MAIN",
+   "formula": "C4H4",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/methylenecyclopropene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    3
+   ],
+   "data": "data/json/MAIN/Methylenecyclopropene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "naphthalene",
+   "name": "Naphthalene",
+   "subset": "MAIN",
+   "formula": "C10H8",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/naphthalene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{2u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 14,
+    "state": "^3B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    4,
+    7
+   ],
+   "data": "data/json/MAIN/Naphthalene.json"
+  },
+  {
+   "id": "nitroaniline",
+   "name": "Nitroaniline",
+   "subset": "MAIN",
+   "formula": "C6H6N2O2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/nitroaniline.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    2
+   ],
+   "data": "data/json/MAIN/Nitroaniline.json"
+  },
+  {
+   "id": "nitrobenzene",
+   "name": "Nitrobenzene",
+   "subset": "MAIN",
+   "formula": "C6H5NO2",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/nitrobenzene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Nitrobenzene.json",
+   "qm9gwbse": "member:131915"
+  },
+  {
+   "id": "nitrodimethylaniniline",
+   "name": "Nitrodimethylaniline",
+   "subset": "MAIN",
+   "formula": "C8H10N2O2",
+   "heavy_atoms": 12,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/nitrodimethylaniniline.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Nitrodimethylaniline.json"
+  },
+  {
+   "id": "nitropyridine_n-oxide",
+   "name": "Nitropyridine N-oxide",
+   "subset": "MAIN",
+   "formula": "C5H4N2O3",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/nitropyridine_n-oxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Nitropyridine_N-oxide.json"
+  },
+  {
+   "id": "nitrosomethane_1",
+   "name": "Nitrosomethane",
+   "subset": "MAIN",
+   "formula": "CH3NO",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/nitrosomethane_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Nitrosomethane.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "nitrous_acid",
+   "name": "Nitrous acid",
+   "subset": "MAIN",
+   "formula": "HNO2",
+   "heavy_atoms": 3,
+   "elements": [
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/nitrous_acid.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "data": "data/json/MAIN/Nitrous_acid.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "nitrous_oxide",
+   "name": "Nitrous oxide",
+   "subset": "MAIN",
+   "formula": "N2O",
+   "heavy_atoms": 3,
+   "elements": [
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/nitrous_oxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1 \\Sigma^-",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^1 \\Sigma^+",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3
+   ],
+   "data": "data/json/MAIN/Nitrous_oxide.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "nitroxyl",
+   "name": "Nitroxyl",
+   "subset": "MAIN",
+   "formula": "HNO",
+   "heavy_atoms": 2,
+   "elements": [
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/nitroxyl.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Nitroxyl.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "octatetraene",
+   "name": "Octatetraene",
+   "subset": "MAIN",
+   "formula": "C8H10",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/octatetraene.xyz",
+   "S1": {
+    "index": 1,
+    "state": "^1A_g",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    0
+   ],
+   "data": "data/json/MAIN/Octatetraene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "oxalyl_fluoride",
+   "name": "Oxalyl fluoride",
+   "subset": "MAIN",
+   "formula": "C2F2O2",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "F",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/oxalyl_fluoride.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3A_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Oxalyl_fluoride.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "pentalene_1",
+   "name": "Pentalene",
+   "subset": "MAIN",
+   "formula": "C8H6",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pentalene_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_g",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A_g",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Pentalene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "phenol",
+   "name": "Phenol",
+   "subset": "MAIN",
+   "formula": "C6H6O",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/phenol.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    3
+   ],
+   "data": "data/json/MAIN/Phenol.json",
+   "qm9gwbse": "member:949"
+  },
+  {
+   "id": "phenyl-pyrrole_1",
+   "name": "Phenyl-pyrrole",
+   "subset": "MAIN",
+   "formula": "C10H9N",
+   "heavy_atoms": 11,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/phenyl-pyrrole_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "data": "data/json/MAIN/Phenyl-pyrrole.json"
+  },
+  {
+   "id": "phthalazine",
+   "name": "Phthalazine",
+   "subset": "MAIN",
+   "formula": "C8H6N2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/phthalazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 11,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Phthalazine.json"
+  },
+  {
+   "id": "propynal",
+   "name": "Propynal",
+   "subset": "MAIN",
+   "formula": "C3H2O",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/propynal.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Propynal.json",
+   "qm9gwbse": "member:26"
+  },
+  {
+   "id": "pyranone",
+   "name": "Pyranone",
+   "subset": "MAIN",
+   "formula": "C5H4O2",
+   "heavy_atoms": 7,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyranone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/MAIN/Pyranone.json",
+   "qm9gwbse": "member:911"
+  },
+  {
+   "id": "pyrazine",
+   "name": "Pyrazine",
+   "subset": "MAIN",
+   "formula": "C4H4N2",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyrazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 18,
+    "state": "^3B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "data": "data/json/MAIN/Pyrazine.json",
+   "qm9gwbse": "member:216"
+  },
+  {
+   "id": "pyridazine",
+   "name": "Pyridazine",
+   "subset": "MAIN",
+   "formula": "C4H4N2",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyridazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 13,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "data": "data/json/MAIN/Pyridazine.json",
+   "qm9gwbse": "member:721"
+  },
+  {
+   "id": "pyridine",
+   "name": "Pyridine",
+   "subset": "MAIN",
+   "formula": "C5H5N",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyridine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 14,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    6
+   ],
+   "data": "data/json/MAIN/Pyridine.json",
+   "qm9gwbse": "member:215"
+  },
+  {
+   "id": "pyrimidine",
+   "name": "Pyrimidine",
+   "subset": "MAIN",
+   "formula": "C4H4N2",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyrimidine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 9,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Pyrimidine.json",
+   "qm9gwbse": "member:217"
+  },
+  {
+   "id": "pyrrole",
+   "name": "Pyrrole",
+   "subset": "MAIN",
+   "formula": "C4H5N",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyrrole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    4,
+    5
+   ],
+   "data": "data/json/MAIN/Pyrrole.json",
+   "qm9gwbse": "member:50"
+  },
+  {
+   "id": "pyrrolopyrrole",
+   "name": "PyrroloPyrrole",
+   "subset": "MAIN",
+   "formula": "C6H6N2",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/pyrrolopyrrole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_u",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [],
+   "data": "data/json/MAIN/PyrroloPyrrole.json",
+   "qm9gwbse": "member:5654"
+  },
+  {
+   "id": "quinoxaline",
+   "name": "Quinoxaline",
+   "subset": "MAIN",
+   "formula": "C8H6N2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/quinoxaline.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Quinoxaline.json"
+  },
+  {
+   "id": "SiCl2",
+   "name": "SiCl2",
+   "subset": "MAIN",
+   "formula": "Cl2Si",
+   "heavy_atoms": 3,
+   "elements": [
+    "Cl",
+    "Si"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/SiCl2.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/SiCl2.json"
+  },
+  {
+   "id": "silylidene",
+   "name": "Silylidene",
+   "subset": "MAIN",
+   "formula": "CH2Si",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "Si"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/silylidene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": null,
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Silylidene.json"
+  },
+  {
+   "id": "tetrathiafulvalene",
+   "name": "Tetrathiafulvalene",
+   "subset": "MAIN",
+   "formula": "C6H4S4",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/tetrathiafulvalene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    5,
+    6
+   ],
+   "data": "data/json/MAIN/Tetrathiafulvalene.json"
+  },
+  {
+   "id": "tetrazine",
+   "name": "Tetrazine",
+   "subset": "MAIN",
+   "formula": "C2H2N4",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/tetrazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 12,
+    "state": "^3B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    2,
+    4
+   ],
+   "data": "data/json/MAIN/Tetrazine.json",
+   "qm9gwbse": "member:723"
+  },
+  {
+   "id": "thienothiophene",
+   "name": "Thienothiophene",
+   "subset": "MAIN",
+   "formula": "C6H4S2",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thienothiophene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Thienothiophene.json"
+  },
+  {
+   "id": "thioacetone",
+   "name": "Thioacetone",
+   "subset": "MAIN",
+   "formula": "C3H6S",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thioacetone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Thioacetone.json"
+  },
+  {
+   "id": "thioacrolein",
+   "name": "Thioacrolein",
+   "subset": "MAIN",
+   "formula": "C3H4S",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thioacrolein.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Thioacrolein.json"
+  },
+  {
+   "id": "thioformaldehyde-S-oxide",
+   "name": "Thioformaldehyde-S-oxide",
+   "subset": "MAIN",
+   "formula": "CH2OS",
+   "heavy_atoms": 3,
+   "elements": [
+    "C",
+    "H",
+    "O",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thioformaldehyde-S-oxide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 2,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/MAIN/Thioformaldehyde-S-oxide.json"
+  },
+  {
+   "id": "thioformaldehyde_1",
+   "name": "Thioformaldehyde",
+   "subset": "MAIN",
+   "formula": "CH2S",
+   "heavy_atoms": 2,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thioformaldehyde_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    2
+   ],
+   "data": "data/json/MAIN/Thioformaldehyde.json"
+  },
+  {
+   "id": "thiophene",
+   "name": "Thiophene",
+   "subset": "MAIN",
+   "formula": "C4H4S",
+   "heavy_atoms": 5,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thiophene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    7
+   ],
+   "data": "data/json/MAIN/Thiophene.json"
+  },
+  {
+   "id": "thiopropynal",
+   "name": "Thiopropynal",
+   "subset": "MAIN",
+   "formula": "C3H2S",
+   "heavy_atoms": 4,
+   "elements": [
+    "C",
+    "H",
+    "S"
+   ],
+   "group": "small_heavy_element",
+   "xyz": "geometries/xyz/thiopropynal.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 1,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0
+   ],
+   "data": "data/json/MAIN/Thiopropynal.json"
+  },
+  {
+   "id": "triazapentalene",
+   "name": "Triazapentalene",
+   "subset": "MAIN",
+   "formula": "C5H5N3",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/triazapentalene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    2
+   ],
+   "data": "data/json/MAIN/Triazapentalene.json",
+   "qm9gwbse": "not_member"
+  },
+  {
+   "id": "triazine",
+   "name": "Triazine",
+   "subset": "MAIN",
+   "formula": "C3H3N3",
+   "heavy_atoms": 6,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/triazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_1''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3A_2''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/MAIN/Triazine.json",
+   "qm9gwbse": "member:218"
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "subset": "MAIN",
+   "formula": "H2O",
+   "heavy_atoms": 1,
+   "elements": [
+    "H",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/water.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3B_1",
+    "character": "R",
+    "scored": false
+   },
+   "valence_singlets": [],
+   "data": "data/json/MAIN/Water.json",
+   "qm9gwbse": "member:3"
+  },
+  {
+   "id": "anthracene",
+   "name": "Anthracene",
+   "subset": "CHROM",
+   "formula": "C14H10",
+   "heavy_atoms": 14,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/anthracene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 10,
+    "state": "^3B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "data": "data/json/CHROM/Anthracene.json"
+  },
+  {
+   "id": "anthraquinone",
+   "name": "Anthraquinone",
+   "subset": "CHROM",
+   "formula": "C14H8O2",
+   "heavy_atoms": 16,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/anthraquinone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3B_{1g}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/CHROM/Anthraquinone.json"
+  },
+  {
+   "id": "azobenzene",
+   "name": "Azobenzene",
+   "subset": "CHROM",
+   "formula": "C12H10N2",
+   "heavy_atoms": 14,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/azobenzene.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_g",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3B_g",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/CHROM/Azobenzene.json"
+  },
+  {
+   "id": "BODIPY",
+   "name": "BODIPY",
+   "subset": "CHROM",
+   "formula": "C9H7BF2N2",
+   "heavy_atoms": 14,
+   "elements": [
+    "B",
+    "C",
+    "F",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/BODIPY.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/CHROM/BODIPY.json"
+  },
+  {
+   "id": "bimane_anti",
+   "name": "Bimane (Anti)",
+   "subset": "CHROM",
+   "formula": "C6H4N2O2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/bimane_anti.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/Bimane_Anti.json"
+  },
+  {
+   "id": "bimane_syn",
+   "name": "Bimane (Syn)",
+   "subset": "CHROM",
+   "formula": "C6H4N2O2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/bimane_syn.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A''",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/CHROM/Bimane_Syn.json"
+  },
+  {
+   "id": "coumarin",
+   "name": "Coumarin",
+   "subset": "CHROM",
+   "formula": "C9H6O2",
+   "heavy_atoms": 11,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/coumarin.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/CHROM/Coumarin.json"
+  },
+  {
+   "id": "cyclazine",
+   "name": "Cyclazine",
+   "subset": "CHROM",
+   "formula": "C12H9N",
+   "heavy_atoms": 13,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/cyclazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_2'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1
+   ],
+   "data": "data/json/CHROM/Cyclazine.json"
+  },
+  {
+   "id": "diketopyrrolopyrrole",
+   "name": "Diketopyrrolopyrrole",
+   "subset": "CHROM",
+   "formula": "C6H4N2O2",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/diketopyrrolopyrrole.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_u",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/Diketopyrrolopyrrole.json"
+  },
+  {
+   "id": "heptazine",
+   "name": "Heptazine",
+   "subset": "CHROM",
+   "formula": "C6H3N7",
+   "heavy_atoms": 13,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/heptazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_2'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_2'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/Heptazine.json"
+  },
+  {
+   "id": "indacene_1",
+   "name": "Indacene (C2h)",
+   "subset": "CHROM",
+   "formula": "C12H8",
+   "heavy_atoms": 12,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/indacene_1.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A_g",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 3,
+    "state": "^3B_u",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2
+   ],
+   "data": "data/json/CHROM/Indacene_C2h.json"
+  },
+  {
+   "id": "naphthalimide",
+   "name": "Naphthalimide",
+   "subset": "CHROM",
+   "formula": "C12H7NO2",
+   "heavy_atoms": 15,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/naphthalimide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3A_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/Naphthalimide.json"
+  },
+  {
+   "id": "naphthoquinone",
+   "name": "Napthoquinone",
+   "subset": "CHROM",
+   "formula": "C10H6O2",
+   "heavy_atoms": 12,
+   "elements": [
+    "C",
+    "H",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/naphthoquinone.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3B_1",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/CHROM/Napthoquinone.json"
+  },
+  {
+   "id": "phenazine",
+   "name": "Phenazine",
+   "subset": "CHROM",
+   "formula": "C12H8N2",
+   "heavy_atoms": 14,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/phenazine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{3u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/CHROM/Phenazine.json"
+  },
+  {
+   "id": "phthalimide",
+   "name": "Phthalimide",
+   "subset": "CHROM",
+   "formula": "C8H5NO2",
+   "heavy_atoms": 11,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/phthalimide.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_1",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "data": "data/json/CHROM/Phthalimide.json"
+  },
+  {
+   "id": "tolan",
+   "name": "Tolan",
+   "subset": "CHROM",
+   "formula": "C14H10",
+   "heavy_atoms": 14,
+   "elements": [
+    "C",
+    "H"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/tolan.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_{2u}",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 5,
+    "state": "^1B_{1u}",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/Tolan.json"
+  },
+  {
+   "id": "aza-BODIPY",
+   "name": "aza-BODIPY",
+   "subset": "CHROM",
+   "formula": "C8H6BF2N3",
+   "heavy_atoms": 14,
+   "elements": [
+    "B",
+    "C",
+    "F",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/aza-BODIPY.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1B_2",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 4,
+    "state": "^3B_2",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "data": "data/json/CHROM/aza-BODIPY.json"
+  },
+  {
+   "id": "adenine",
+   "name": "Adenine",
+   "subset": "BIO",
+   "formula": "C5H5N5",
+   "heavy_atoms": 10,
+   "elements": [
+    "C",
+    "H",
+    "N"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/adenine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 9,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4,
+    6
+   ],
+   "data": "data/json/BIO/Adenine.json"
+  },
+  {
+   "id": "cytosine",
+   "name": "Cytosine",
+   "subset": "BIO",
+   "formula": "C4H5N3O",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/cytosine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A'",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 7,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "data": "data/json/BIO/Cytosine.json",
+   "qm9gwbse": "member:4243"
+  },
+  {
+   "id": "guanine",
+   "name": "Guanine",
+   "subset": "BIO",
+   "formula": "C5H5N5O",
+   "heavy_atoms": 11,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "primary",
+   "xyz": "geometries/xyz/guanine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "R",
+    "scored": false
+   },
+   "T1": {
+    "index": 5,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    1,
+    4,
+    3
+   ],
+   "data": "data/json/BIO/Guanine.json"
+  },
+  {
+   "id": "thymine",
+   "name": "Thymine",
+   "subset": "BIO",
+   "formula": "C5H6N2O2",
+   "heavy_atoms": 9,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/thymine.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 8,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    4,
+    6
+   ],
+   "data": "data/json/BIO/Thymine.json",
+   "qm9gwbse": "member:27305"
+  },
+  {
+   "id": "uracil",
+   "name": "Uracil",
+   "subset": "BIO",
+   "formula": "C4H4N2O2",
+   "heavy_atoms": 8,
+   "elements": [
+    "C",
+    "H",
+    "N",
+    "O"
+   ],
+   "group": "small_chonf",
+   "xyz": "geometries/xyz/uracil.xyz",
+   "S1": {
+    "index": 0,
+    "state": "^1A''",
+    "character": "V",
+    "scored": true
+   },
+   "T1": {
+    "index": 6,
+    "state": "^3A'",
+    "character": "V",
+    "scored": true
+   },
+   "valence_singlets": [
+    0,
+    1,
+    3,
+    4,
+    5
+   ],
+   "data": "data/json/BIO/Uracil.json",
+   "qm9gwbse": "member:4258"
+  }
+ ],
+ "excluded": [
+  {
+   "name": "Beryllium",
+   "subset": "MAIN",
+   "reason": "unsupported element Be: this recipe covers H B C N O F Si P S Cl Br"
+  },
+  {
+   "name": "Dimethylaminobenzonitrile (twisted)",
+   "subset": "MAIN",
+   "reason": "non-default geometry (twisted)"
+  },
+  {
+   "name": "Pentalene (D2h)",
+   "subset": "MAIN",
+   "reason": "non-default geometry (D2h)"
+  },
+  {
+   "name": "Phenolate",
+   "subset": "MAIN",
+   "reason": "charged (odd electron count as a neutral molecule)"
+  },
+  {
+   "name": "Phenyl-pyrrole (twisted)",
+   "subset": "MAIN",
+   "reason": "non-default geometry (twisted)"
+  },
+  {
+   "name": "Pyridinium",
+   "subset": "MAIN",
+   "reason": "charged (odd electron count as a neutral molecule)"
+  },
+  {
+   "name": "Streptocyanine-C1",
+   "subset": "MAIN",
+   "reason": "charged (odd electron count as a neutral molecule)"
+  },
+  {
+   "name": "Streptocyanine-C3",
+   "subset": "MAIN",
+   "reason": "charged (odd electron count as a neutral molecule)"
+  },
+  {
+   "name": "Streptocyanine-C5",
+   "subset": "MAIN",
+   "reason": "charged (odd electron count as a neutral molecule)"
+  },
+  {
+   "name": "Indacene (D2h)",
+   "subset": "CHROM",
+   "reason": "non-default geometry (D2h)"
+  }
+ ],
+ "files": {
+  "geometries/xyz/acetaldehyde.xyz": "66dbc0e0810d95f6c820ac680de32ff3a82eddf7319f4e0b33e5959b6debaae7",
+  "data/json/MAIN/Acetaldehyde.json": "284d8a1a40cc9b8ef749f4b9e65a72911d8b5a41b891849727c85b82b955838d",
+  "geometries/xyz/acetone.xyz": "162e3d7b3e3bb2902fed6285737c99cebf74b87e7432a65fa7817c672e324bd0",
+  "data/json/MAIN/Acetone.json": "fca63cc1acbffa04f992cfa1283ddc8e87ed7628a7b0212caa8847cada76839f",
+  "geometries/xyz/acetylene_1.xyz": "366c7e7f2839580a6eceeb040055c13b91df47176e4156da3ef982678dea9829",
+  "data/json/MAIN/Acetylene.json": "3f6c4af1f9df1f8dfa53e3d828fd5a25e3779e441208d676fe1e07945c0dfa5c",
+  "geometries/xyz/acrolein.xyz": "6dff25881df842d57762b78080d032561de5ce2245fc7f0d426ae8e1f9eb2a13",
+  "data/json/MAIN/Acrolein.json": "2adbf27e49f346fdd819023b4225cdfedfda4f9ed73f3c8463c025579f488ea8",
+  "geometries/xyz/aminobenzonitrile.xyz": "bd6babb502c8e9f8e82f40270eca401edef3b72127592e78100ce9a3029fd927",
+  "data/json/MAIN/Aminobenzonitrile.json": "64e18b7b8501258e282248baf8241d455c15b14251687f11b8353664880880be",
+  "geometries/xyz/ammonia.xyz": "66fcab392a844dc1cd94cd7bd7861de0b49aa1490136e259d0d894a14d51ac4e",
+  "data/json/MAIN/Ammonia.json": "46e6f54d6734f9ecf7ea72b374ddd101233820cf2de3d41f72401bbf7c704604",
+  "geometries/xyz/aniline.xyz": "76bcfb3e83cac48bb193db0dcb325ce45d43acb88c88ce67f70369c07b098e30",
+  "data/json/MAIN/Aniline.json": "d74f8cddb2be0b8846762261c40f35f6b6c557e88f6d63d88e4f41f2df681dc1",
+  "geometries/xyz/azanaphthalene.xyz": "e2e9c208e2cc69f03f31a06f5a1f808cac15abb373ee43bfd2a5db7da9d73490",
+  "data/json/MAIN/Aza-naphthalene.json": "c1bb1bf5f65bf85afb698ce151a257b0661c6e69383d51598e89359664cd3d03",
+  "geometries/xyz/azulene.xyz": "52477abab4d2e5460e32267f03d229d7bb80c4b620d64609d77ef51ec0566a1f",
+  "data/json/MAIN/Azulene.json": "5ea5d6d46d97402481519e4823085e33c1a031599f4586858f5f3b1b6ffc566a",
+  "geometries/xyz/BF.xyz": "12dcc31edfa30edb42a9cff4dd796476c82e1ca36ba6af433a50b4ed311d182c",
+  "data/json/MAIN/BF.json": "bc5ca88f55ec66fb79929f3e08b8513c9fdcdb6b860284fad8a17c4bed0b462e",
+  "geometries/xyz/BH_1.xyz": "892937d458027467a14236c3b8c048ef572be74c26f21e83f891b3985303f5ba",
+  "data/json/MAIN/BH.json": "ca5d4880a5c0a638eb2bd12548222f3bdc017009148b6953a78081508bf63473",
+  "geometries/xyz/benzene.xyz": "e49d40c1fe78c40b6a5a2a9da7547f86220b600dbf6f2907334c1394d0d0c13d",
+  "data/json/MAIN/Benzene.json": "5bd8fe585c633c11a624b506b05be038dacd399133b87eb903bd301298679540",
+  "geometries/xyz/benzonitrile.xyz": "86b3b9038942df572b569f560639551f4357a8b3565c5b1eb22944fd8dff33f0",
+  "data/json/MAIN/Benzonitrile.json": "1d4efde4dabc9bc9b966cbd62b4de0dfa40e574dec95f730538a72d182016398",
+  "geometries/xyz/benzoquinone.xyz": "40a19534ee5914ffec10b3e97f83d057402a1342011fb84d7d0b210a1be5ca44",
+  "data/json/MAIN/Benzoquinone.json": "9df4628b3398aabde6274da69fd92527be037f8e6e4234546d1a813d296b6182",
+  "geometries/xyz/benzothiadiazole.xyz": "0e1d9d2cae666c64e34597dbd01e79abe570f6a1e720ec89125ad084fee58ec8",
+  "data/json/MAIN/Benzothiadiazole.json": "903681d7765e06e6f939cc09692ee61b737ab48728c1ae70f230914c2e41da31",
+  "geometries/xyz/Benzoxadiazole.xyz": "7b7d95a9ccdc6a2e0a346eed5e6f239a7d9712e63f42e1a9a2a020ad0153986b",
+  "data/json/MAIN/Benzoxadiazole.json": "db473e2be358c87fc08cfae24e4c4278d99eb4134315779aea6f99f4f42e45e8",
+  "geometries/xyz/borole.xyz": "5e8695301641442e48c3037621baa46e8dba2530453e92102bce13f0a357139a",
+  "data/json/MAIN/Borole.json": "34d3f43ee09a9fbf6090550c8c45ef53aa3d1f1f7f5b9d624991b80ba78688ce",
+  "geometries/xyz/butadiene.xyz": "3e7eeb9b717270778b20255ebb0c57ab628e54af0d7db54db8970a2ddb759d36",
+  "data/json/MAIN/Butadiene.json": "1011b58b4d9bee2936543357584a2004ea169588d75fb0ec1e5303fd7d2fc58a",
+  "geometries/xyz/CCl2.xyz": "a6eb4789ef8d68c17a4d303b41177ada049e5643dcad8a7202f88c2d65d18ffa",
+  "data/json/MAIN/CCl2.json": "2f70146b96fcbc2b19d7ea05015d886708d340952744b16887c3b6fdbd564faf",
+  "geometries/xyz/CClF.xyz": "7594886f86276520704f1e96da7328fe05d05a045b54678756df4e2a26571b08",
+  "data/json/MAIN/CClF.json": "ea32010ee55d87b851365f29b20d5c67399fc06a6342a2d71488628b4ffa2e8e",
+  "geometries/xyz/CF2.xyz": "f009009b7eb54af9c07cc921c4c38000e7675244cbadf9f11c9775e867456442",
+  "data/json/MAIN/CF2.json": "71b11676790146ee616df7f2bde2e6ea035a85156f199e0a8cffe8601e43daff",
+  "geometries/xyz/carbon_dimer.xyz": "780365e01f808132b1427d546883bf2057a9de68cc671d5a9082d806a45ea8ac",
+  "data/json/MAIN/Carbon_dimer.json": "050d1754c6edc6a752c3e61483371aed296bedc8e004fbfa3dc190c588a3f81c",
+  "geometries/xyz/carbon_dioxide.xyz": "ff9b564766963aa39a131fa87ae4f131914b36eb1896dcc313ece7dae3de1af8",
+  "data/json/MAIN/Carbon_dioxyde.json": "51383ca2a1359954b83a21e75db6a85f21bbb3c9f28fc4aaa7a3feac89bf7537",
+  "geometries/xyz/carbon_monoxide.xyz": "d942134b6dedeff8bcf0458be99c622e2fd19263b66dbc10458de8cebd072103",
+  "data/json/MAIN/Carbon_monoxide.json": "a1b417fb4f93e1d3db11dd4bc9766140cd5c91ea1ff70fbe3ea1f4363cec3d64",
+  "geometries/xyz/carbon_trimer.xyz": "cbcf4a2caf1519ac31ae37b216c204e7cd4fcf5919870b68b766e52fc8206629",
+  "data/json/MAIN/Carbon_trimer.json": "8ff2d524f529f2149082fa411c917195485112b9285eeefba44b5fef11e9afa3",
+  "geometries/xyz/carbonic_acid.xyz": "aac726cb82a8c6b6316c786929cf515dff1f91fa10c35857bd6780d0535adb19",
+  "data/json/MAIN/Carbonic_acid.json": "2a905171bf14464a0677f6f38366b550253d795f34a7baa4b7854b03175c8e8e",
+  "geometries/xyz/carbonyl_fluoride.xyz": "c16b263795a63dd2accecab1b09a50e3bac51159cc09c51615dce76540bcfc23",
+  "data/json/MAIN/Carbonyl_fluoride.json": "ff166b72541dfbbae6609081ead84651e9d46291bbb21d11898fd0bae318af33",
+  "geometries/xyz/chlorobenzene.xyz": "11148bff6872785457523d3dfdacbd78830b1163cae8281cd99a1a2561b465f8",
+  "data/json/MAIN/Chlorobenzene.json": "105d26402b60525d88dec1d8f87ca8c34bc61b5e9b6f48a70a30cb1341a31911",
+  "geometries/xyz/Criegee_intermediate.xyz": "f0b6e316c886188793ac4d2a8e9eb52dea4d23d2ce9db65d1a7773a093b5d06e",
+  "data/json/MAIN/Criegee_Intermediate.json": "12f849f3551dcb77879bd6988de708b8aca524834b0356d758194ec56a661af7",
+  "geometries/xyz/cyanoacetylene_1.xyz": "4fdf373fbf179edf01fa1fa1d2ac875d93b18494097674c61bdca3a681b1e598",
+  "data/json/MAIN/Cyanoacetylene.json": "bd392a975b02877826b0404e7add10ae4b6441f0eedc881230ec6376d069a7f3",
+  "geometries/xyz/cyanoformaldehyde.xyz": "c1ba0ca88b1d18fe306c9e0c0155884b0f4799576ae88cf34e7adb7b6f7a4d68",
+  "data/json/MAIN/Cyanoformaldehyde.json": "6d400f2069a92676a0f56e7cab6e37ab22a040b6434d4902d4ada1a161b03eee",
+  "geometries/xyz/cyanogen_1.xyz": "bc2bfbda4a82e12cc42a4d05994fe6c5da8896ffefef6af4edf0def2f7bbb8b8",
+  "data/json/MAIN/Cyanogen.json": "aa3b94111b9ae1d006b1e4c2018ac00ed3e996e35b886d01c494997e82a89740",
+  "geometries/xyz/cyclobutadiene.xyz": "5d8c9d831b6e9d66a83f64da5fd36a895b064534e330d6913e4efb8bc513b537",
+  "data/json/MAIN/Cyclobutadiene.json": "245d0d4ab3f991843abf074ce35b6679848c79b496778bb7108b2382c50ac3d7",
+  "geometries/xyz/cyclopentadiene.xyz": "0a0f04c43efea6cff33c9bd5ffd018c9adb119e5c7d5fd1cad07d3757fa980e9",
+  "data/json/MAIN/Cyclopentadiene.json": "6d2e39fd3fec13a55e8f4b1a7dca60e7d83ca691c65f7d6e69a65ebe902d5d01",
+  "geometries/xyz/cyclopentadienethione.xyz": "7989af4b708b46dc7eb3027d35ec49ba8dce7b41d74124f6818bb8808369d148",
+  "data/json/MAIN/Cyclopentadienethione.json": "b824777f44d178e138bc9bc71f2f7e2ff0e9cab50510fb44e44d447743950c63",
+  "geometries/xyz/cyclopentadienone.xyz": "037345b5f5eaf55f39fb2dd19d482d489fde3df9c201eb6fdd86565f1907c690",
+  "data/json/MAIN/Cyclopentadienone.json": "b03776a0484966671aa562ba1d109d75379196dead7443c979340f684d2f8973",
+  "geometries/xyz/cyclopropene.xyz": "e95cd62dc3121a5105d437130e46d0344560d9c9a394951e1cb7baa4af642b3c",
+  "data/json/MAIN/Cyclopropene.json": "9b82ca7e57c9bbff26d38f0a57906948bd97128af25110863e211e086f3ab65d",
+  "geometries/xyz/cyclopropenethione.xyz": "4b3c8e7594820535b77671224e859e8c8f063cad41260c5f288c8285d8adf098",
+  "data/json/MAIN/Cyclopropenethione.json": "640fd6d22cf83cfc3a8ba88fa4ba05721883d7c01af180da14a6a3d0372b75b1",
+  "geometries/xyz/cyclopropenone.xyz": "c126673edd49eb6dfe16daa6ac343190c680d40534656ac428c731ef72b698c6",
+  "data/json/MAIN/Cyclopropenone.json": "797932a41c02b7595c8c8f91f8e65dc5f7be302171b42ad9eab12ecf302b5705",
+  "geometries/xyz/diacetylene.xyz": "371e4ddbdfbc9b0433d6803f8f856e7f258944b7228370421e19762192295688",
+  "data/json/MAIN/Diacetylene.json": "654cd4cdde3ee4d5a19a7427d1b94aa9023c13eb6e964a57f9f283833fed6ae4",
+  "geometries/xyz/diazete.xyz": "2397b9556154ae626defbb82695fc35c82d22694618f9a17ed87709398c87e54",
+  "data/json/MAIN/Diazete.json": "07f716ca98da7545694fe6b9b14726a9d6eaf74755cafb55370a9d0170c014cc",
+  "geometries/xyz/diazirine.xyz": "8485fa764e0aa958683e79240d3567f0ad84c37d55c3d1eb9b658940e097f80f",
+  "data/json/MAIN/Diazirine.json": "65457a127bb8f63fbdd218576079a3b7883702e8991fb12889bc239a80432c7d",
+  "geometries/xyz/diazomethane_1.xyz": "372210458f1d1e428536346ccd749b8ac107ae38d9792962ca182a0e12e6d437",
+  "data/json/MAIN/Diazomethane.json": "1012f730b2ee302f36dc3f6adb856eeb8841fb8afacff467ff5d624bca68af17",
+  "geometries/xyz/difluorodiazirine.xyz": "b4ad55731657e452d3277f01dfbc9aaea522b9dc4ebd96b4b28ec0c74117508e",
+  "data/json/MAIN/Difluorodiazirine.json": "9305f72941ebde55b48f25cf0730d6c7776118f8f6c0d163b7d4189c6bc9f8a4",
+  "geometries/xyz/dimethylaminobenzonitrile_1.xyz": "7e2854d708c957052c9e7bcc2988b44430e645f2a5a9388feeab8cf862b81b08",
+  "data/json/MAIN/Dimethylaminobenzonitrile.json": "58a09d8f2512352fc96428064c4fb00acae0f204a83c4b7dfdc93a22656051d1",
+  "geometries/xyz/dimethylaniline.xyz": "1d1d7cd65c2ad7c2b76f0beeca1fbfb9a8625bf4b1445121846f1dcc361ab00b",
+  "data/json/MAIN/Dimethylaniline.json": "2c874b4ff047fbc25e0dbe7ec9f213db21109e541de4f1f447b4c3f1a1e7a07a",
+  "geometries/xyz/dinitrogen.xyz": "e7e05fae35970dde67151b0c4f97267e90973dfc8698d9a710e5a1e49b62a98f",
+  "data/json/MAIN/Dinitrogen.json": "820cce3c40814fc2d659a882cffef7132aa759c44ac16e136e15022e95bb385e",
+  "geometries/xyz/ethylene.xyz": "7e5c47ecd6fb50d6c9ca201fe272c65823e59e0f4d3c569a94177094680ac71c",
+  "data/json/MAIN/Ethylene.json": "1c9fb980f33e79e4ae39e9f850f1430343c73fb71c4133fd0f48539a43d19253",
+  "geometries/xyz/fluorobenzene.xyz": "91f0dcf5d5bab924d07a652ad121fb261904a7988d9d9c2c989fa08959fdadbb",
+  "data/json/MAIN/Fluorobenzene.json": "e446dd4a0034910b1a6a787f7c4c3db90514e093d6b0c477e9e4d4766a741783",
+  "geometries/xyz/formaldehyde_1.xyz": "12aaa15993072edaca70ee7d1e06ef4f685d03f3cd1b6be28a81ca330e2f1c62",
+  "data/json/MAIN/Formaldehyde.json": "1936a20e7284d8925d65ca165e93974b1112dca293a78dd0aeeca67a0f0f6f35",
+  "geometries/xyz/formamide.xyz": "f00f3a687b4b740bc5d7ca80f16bd04d3a1fddf36b4ffcf81e8d916db0a1db8d",
+  "data/json/MAIN/Formamide.json": "72de168cd8baaa4e4707d9ea86a8302ea81afc5ff3a7e87a55464b6a0d285426",
+  "geometries/xyz/formylfluoride.xyz": "4cfa945d483ab08db0a7a94a9345ae1bbebed8d437ac96948d61c180a0451103",
+  "data/json/MAIN/Formylfluoride.json": "af7c1ea70dae64e5bac5daeaf3ac1a51d608845b9a64923a3020ac688f199da9",
+  "geometries/xyz/furan.xyz": "81569196e1f0a100f68aaefd07672141d6835be944bfb27faac44d3194e3dc92",
+  "data/json/MAIN/Furan.json": "6e30075e6c19a677101244e6f7911a1668c782c43d34270c3daf3cd1eba3c428",
+  "geometries/xyz/furofuran.xyz": "d7866de10b3d0e39d233c77895c790a2c1b0cb5cfc23fa28e045c9a97de5792a",
+  "data/json/MAIN/Furofuran.json": "e7eac1175b0d2e29d4c36d79b85c9ec979701e1e6be66953ed0ac3bd958b352e",
+  "geometries/xyz/glyoxal.xyz": "d4b612021f8ac8aea4c815ca621bf131dc26ab373086b20efbb0b43bfa44f09b",
+  "data/json/MAIN/Glyoxal.json": "482d3c023c072c070fb53e929d79ff5152649adcba0d084ce272f1b1a336225b",
+  "geometries/xyz/HCCl.xyz": "49648a84850d0a76883349356e097eb45728a93a38cdf5bc73afef390d0f1daf",
+  "data/json/MAIN/HCCl.json": "d8bae8e71779612429b95bef9133f18c78c39fb2d6ced36c2a2f9f0bdb89324d",
+  "geometries/xyz/HCF.xyz": "96d185fbf4d1de389f61223facda7adcf9561b0c99777180cbcc26fd8e2d6714",
+  "data/json/MAIN/HCF.json": "ff33f5073e8cb576510201c8033b2460c8d4e2dde1a4b5723f4f33521758842c",
+  "geometries/xyz/HCN.xyz": "d2a99a257178f82e23186602b4bbf817c931d74f6247acc60837a7d95be0907e",
+  "data/json/MAIN/HCN.json": "81a71f875d7c67938db0576dbfc00a561f72b44d6176426387164cacb5d1041b",
+  "geometries/xyz/HCP.xyz": "b83fed9a50744aed0eb4082d2645a0bdd94831cd205890d009cf9bd1737413e4",
+  "data/json/MAIN/HCP.json": "10ead6e87f282c8f9e9ef8949fee917b8cc68c993acdb0797b87f0f248c9ca1f",
+  "geometries/xyz/HNC.xyz": "baf74fe8312f8a9f12bc4394fe29a64209b0331099a267afb0a36e0404aea4d1",
+  "data/json/MAIN/HNC.json": "478a5aff601881e929a7b135bae0acf75737addde7dbf396cb2156bd9e2a0d1b",
+  "geometries/xyz/HPO.xyz": "1195c9dcfebe546292158e9b8759a1c03b1b23e14b521e1bdc54a48043d53fdc",
+  "data/json/MAIN/HPO.json": "e313330c3d13afa1252a2f9c187e2c8da10635c47e1d22d92eb11e76f5b6f882",
+  "geometries/xyz/HPS.xyz": "46188e77578bf8660fb4fec6bf47f44ca5667337ac2bfa4b0de294777a225ea2",
+  "data/json/MAIN/HPS.json": "282206ca2ababdf5ec8013777fff6b2638c1fd40a2f9384714944a247ed2d657",
+  "geometries/xyz/HSiF.xyz": "0436465748645583420336afe95d80a48c5deeb0ff9a54a3cf9bae31766d0426",
+  "data/json/MAIN/HSiF.json": "611eb5c61e53bdb150cfa2582b579c720eb569466fba9fea110db1a66a894a96",
+  "geometries/xyz/hexatriene.xyz": "52d9d67d40de735f19b298d38edee3bc5a27ead4faf0f6ff33bff304c71b5c87",
+  "data/json/MAIN/Hexatriene.json": "44bdff39915c533c452d09c6c3f91aaf408f94ea628b2edc78a97ebf5f8da4b6",
+  "geometries/xyz/hydrogen_chloride.xyz": "8729e8efa5e0e5f74d2b292c05f0908ce06b3847926e495902bec8b418480e87",
+  "data/json/MAIN/Hydrogen_chloride.json": "90f642b5954c78aafe38a2dd50ce978e8edaa7a393f47fd9031621d9bd5450c0",
+  "geometries/xyz/hydrogen_peroxide.xyz": "abd9e7ceebd09ace671ca21b1d27660b1933391edd111c4e8d04fbf5e8894e87",
+  "data/json/MAIN/Hydrogen_peroxide.json": "5efd7c1530d7438e3027bdb172bdaf25994067eb5331a643ee87e3fcecfdfe2e",
+  "geometries/xyz/hydrogen_sulfide.xyz": "2160f0c0cb94fe6c72be3e47c417bbcbfd6dc267c55cc83cf3d47996e6fe4e3c",
+  "data/json/MAIN/Hydrogen_sulfide.json": "5fc5fc21ccbfbeaa096d51f3870bbe26d5bd81909de2e53a5160bc15817791c5",
+  "geometries/xyz/imidazole.xyz": "e21a90cfc72cc1e93540e33c12111d2a9458e2011a4e646eebf9aaedfb07c6ee",
+  "data/json/MAIN/Imidazole.json": "20bab464ab6f881c2e931b3004d9f2e0958e28cfcd55c391ad18c5a7b43705b0",
+  "geometries/xyz/isobutene.xyz": "55e953d8ea70603498e37b90b3a16c5e75b94166d4ef86e6a701d14e8559589b",
+  "data/json/MAIN/Isobutene.json": "49f7c7c7821ea51935c201249bbce9f2ff272d153c21d2468e092365740ee941",
+  "geometries/xyz/ketene_1.xyz": "64bea503b441176bf712948346daac1a8fdcf4e48141401fbc65b4a4a32f4147",
+  "data/json/MAIN/Ketene.json": "d90201e7c2d7c03daf81f333d58e3756fea71d14eb9bd9031ef3cf6b406fe39e",
+  "geometries/xyz/maleimide.xyz": "dbe2b37d867bcccc16037d9536988afdfc3651e4528b3029d440be9db48d621d",
+  "data/json/MAIN/Maleimide.json": "ef85f3e459c0b2b68eb172e5aaaab2a563267754422192a683699914b19f16a0",
+  "geometries/xyz/methanimine.xyz": "6edd2d3a9b8aaab3b81f1714fc629c72e64853e4ca4f270f94759fa2dd3ea502",
+  "data/json/MAIN/Methanimine.json": "3ec107060d69e39341bd8eb5d960f2cf369d44d79940be678e3ab78dabd17686",
+  "geometries/xyz/methylenecyclopropene.xyz": "6cb59c4a45aed2360e459f41d99413a90232d8324d818117d59c1a8daca50357",
+  "data/json/MAIN/Methylenecyclopropene.json": "8f2f05df062ff1d058fbc08a39bd2f36670fe154a16524164e1ba09cdb8a1e43",
+  "geometries/xyz/naphthalene.xyz": "d9201898e41bc470df6124322ae94f027ba45e43e48c97d22e3a5c3fe5d11300",
+  "data/json/MAIN/Naphthalene.json": "3286eebeb9438d51f576c8e7ed4fdb8a959caa0e53e88993b24834e61ff871ad",
+  "geometries/xyz/nitroaniline.xyz": "dff9508c0876f15ebf456d7427fc690a58262fe03723f7ef8b820eb820d33cd4",
+  "data/json/MAIN/Nitroaniline.json": "e238d1bab635d0aeb77f3b7d69dfb22b1a41694e30d484475dfcb4c3baf214cc",
+  "geometries/xyz/nitrobenzene.xyz": "53f381bd1da891fea5eccb2f651e7374456b6e315e59dd6992bcd7f859774beb",
+  "data/json/MAIN/Nitrobenzene.json": "bf715f6d27bca358a8f4feded0bf91c2ab2118dd0c09d05b458fcd2fe82bf047",
+  "geometries/xyz/nitrodimethylaniniline.xyz": "1f2adf8c62a20589e77a7423103e943ba7f941b6214fdb74d4f56d0c68b2f2a6",
+  "data/json/MAIN/Nitrodimethylaniline.json": "8a48e9b53f140e329838dcde5d3b9213d34f6b5c2b9dbc23c733c8656c6e3895",
+  "geometries/xyz/nitropyridine_n-oxide.xyz": "96a9d4d943f5db870385cf78024f29e62b86eb0f4c2fdea7e30c49051f573a78",
+  "data/json/MAIN/Nitropyridine_N-oxide.json": "3878722095af328ccc913b0d2e32b0ab097a93b715cf83136132e9f0882be23a",
+  "geometries/xyz/nitrosomethane_1.xyz": "f74fdd75d28172196aff184b219aefa2481d6cdd26c0bbbfded22d50d4403185",
+  "data/json/MAIN/Nitrosomethane.json": "6909bb397e2491bfd6b31595c748a1d76d12527b39a93f25fab5ad8420c7e595",
+  "geometries/xyz/nitrous_acid.xyz": "1f731cde3fd9d1280f8bcd20837a02d892e56c9cafde0b8785b48b24cb7c7613",
+  "data/json/MAIN/Nitrous_acid.json": "7ba22c02e4f7c866691d6cc63b357670ba00be46ced802b9f3053f821e341e6e",
+  "geometries/xyz/nitrous_oxide.xyz": "048c2951529bd682d1dd1470264c3bf1f871ff81d777edc22d1d425f1f32c19a",
+  "data/json/MAIN/Nitrous_oxide.json": "93cc6d6cc4bfedb3dedbfb9376342c3a3a18cece3f3c979ed31232f47aa2f695",
+  "geometries/xyz/nitroxyl.xyz": "b0bcc8767eee0aa6d45533a11fd96e58deb7cd1c3be27bb5ac28ae91d9618412",
+  "data/json/MAIN/Nitroxyl.json": "693b3df4f3f82d8214ad12f02cc3e312e70c87ada1b181f480fb90f317420a73",
+  "geometries/xyz/octatetraene.xyz": "bb8bf442a730c4690eed60dc911671554536ed852a3a7458c6a6dddccd2ceb3e",
+  "data/json/MAIN/Octatetraene.json": "e7b4dffeec31f88daf17d1cc65810e24b1c2f912567afc62eb2238d80a88d29e",
+  "geometries/xyz/oxalyl_fluoride.xyz": "d1579e1940552cad6de63375a585d55b2fec58c1a4e31acbe0e6fc2a35d8d31e",
+  "data/json/MAIN/Oxalyl_fluoride.json": "841426462c7135b1bd7f303d54ecb8e748366d34663da5a16de58a75fbed0ffc",
+  "geometries/xyz/pentalene_1.xyz": "250b59f808b721cc63f12236a4641c361e351ce0c9891854dfaf80e10c7cd2bc",
+  "data/json/MAIN/Pentalene.json": "c3e5733d13204f76ef67520e9301260d1d5201375ee145a01c47fedf916ff8bc",
+  "geometries/xyz/phenol.xyz": "0a80e4b169937c84aa1424be3dfc4c0c263902eedce958780f59bec2e9e6b49a",
+  "data/json/MAIN/Phenol.json": "ea3fdc5ced791005e168adff09b81d347b1449c249e1f58ae766ca5b8c03cb7a",
+  "geometries/xyz/phenyl-pyrrole_1.xyz": "678e6e93fdee858741f13dd88222d5e673772299d0dbe950e47d07d23a3d1e00",
+  "data/json/MAIN/Phenyl-pyrrole.json": "603aed76fd3de3aae52896453be0c6af2bd06dbf16307e1ffec747732aa221c4",
+  "geometries/xyz/phthalazine.xyz": "07411c52b9992e5aa6b32bb7775c49331d284a83f6c68e22af0b44e552fb562b",
+  "data/json/MAIN/Phthalazine.json": "3c603f622bf4f1299b9f8b48147098bf7cdba980ab0107188e85559dc5aa216f",
+  "geometries/xyz/propynal.xyz": "afcd814993c81560c0257f484ce12358360e663e513c63a9411a0a4b076c444d",
+  "data/json/MAIN/Propynal.json": "a19e2ed8ea724c6126d97bb2b9675a8ec162716b0a05dd5560429de5afe1067b",
+  "geometries/xyz/pyranone.xyz": "7afddacee25dda2b891723cd81dd644240f3c79d9f3664b95d1f61e1c14c4a70",
+  "data/json/MAIN/Pyranone.json": "9e93132c1be85f58328c501ef9a2be291e429914520679fd0dc9182df3ccbbbc",
+  "geometries/xyz/pyrazine.xyz": "36341ad7c94dd7267aae841ae19724f0faf48638baea01d8fb5424c9de8e080e",
+  "data/json/MAIN/Pyrazine.json": "d5074046677aec5bc2966e3fce94d22616a2b4fd3c596b1ab24cf16cea56a557",
+  "geometries/xyz/pyridazine.xyz": "5c03eb9c5a31fc5f3e02fb00035ab715246b65356e49c07e12850af3d302bd7d",
+  "data/json/MAIN/Pyridazine.json": "485773bf269e36a0cd1af92683038571722d994edb670b4883a0def7854a3abe",
+  "geometries/xyz/pyridine.xyz": "17f85c3d3058bcb5b9b641289e5a31f36edeef99119bba0f3df6dcd6ec54871a",
+  "data/json/MAIN/Pyridine.json": "32c39f26660eea596e1b3a41f83affe789b7f8caee81c0dde6dbef61c2cdf9cd",
+  "geometries/xyz/pyrimidine.xyz": "e3cb7babe53942641c523217bc9d1b853e5dcb30400d134149b5ded4f6eea5a6",
+  "data/json/MAIN/Pyrimidine.json": "e5016634ba7f8fd1db4cb673dd94f199c7370b6579f07296ca0cb8c623e4a5b6",
+  "geometries/xyz/pyrrole.xyz": "3b1951001fac6b3ef9be34185af14cf51226f802d18200684c220187eaeec31c",
+  "data/json/MAIN/Pyrrole.json": "08f0b6b71355f033585a53c2850888458ab1bd34695398d987219bc420ab2f71",
+  "geometries/xyz/pyrrolopyrrole.xyz": "7ac38e0e655c0b8756cd318edbd9b7b4e8689926e513df9890bec4303d302c46",
+  "data/json/MAIN/PyrroloPyrrole.json": "0090023078e09742bed1666ee637d78283bc45892ae4d3bebb159c1771b99837",
+  "geometries/xyz/quinoxaline.xyz": "ec8f434daebd28eb959944fd3fa54ef20db4ce2592fd31910aa3f72cea348c15",
+  "data/json/MAIN/Quinoxaline.json": "451db4e5b1e8256f4c29d55b643c9b6befa5693a30e753a6fdbb72ad328cdf00",
+  "geometries/xyz/SiCl2.xyz": "ea6b785620b50919f9e44d2ccb3c7898c5e31d4bbb0ddf45f79073a2f9ad5fb1",
+  "data/json/MAIN/SiCl2.json": "90dac09d7673f843d1d666284cb3689e3951d6cbf005eea6f2791c752b7a007c",
+  "geometries/xyz/silylidene.xyz": "ea689d48487e42699d6fe7dd004b08ba74f2ba5068d5c2091a056b1d02b861d4",
+  "data/json/MAIN/Silylidene.json": "48e51646923ddb8b63434da8fc22c9570f2121aafd415812adb9277d95414ff5",
+  "geometries/xyz/tetrathiafulvalene.xyz": "18cf6fbc96eb3daa5d0dd3191dba7562583b2ebeba4594ec3627f0b6b14ce5c6",
+  "data/json/MAIN/Tetrathiafulvalene.json": "938de1800b12e35250b4574b75c4e2674b5b8efaa3527063cd2e5ac3582ba46e",
+  "geometries/xyz/tetrazine.xyz": "ba6f4ef315ecc632a8f04013aa25ac8f93cb98d814e8ef05aaa315738b98bc1a",
+  "data/json/MAIN/Tetrazine.json": "6bcae9b7b5d122c0c49142f2c227e109ca368e448608769c6d3eaa25598c77f5",
+  "geometries/xyz/thienothiophene.xyz": "e3b5fe86c15b42bcf1818735586ef6b836e2371b5d030b2a68947390b50fe7da",
+  "data/json/MAIN/Thienothiophene.json": "8edb5b67886beaf0b2f01b25f944a0449d00bf31634c13ac3eceb76ac86b58c5",
+  "geometries/xyz/thioacetone.xyz": "579fea46c96d0fa44d479a0902c423409dd35e3a777347e01b566528f09f8030",
+  "data/json/MAIN/Thioacetone.json": "ac2f681db3e8570169cb20b7f75c7afac25bfc594067406303579f2aa00c589c",
+  "geometries/xyz/thioacrolein.xyz": "aff09556f88b1bba02313703a816b4f1fb5c4117a5fe2d832098eb15a65622cf",
+  "data/json/MAIN/Thioacrolein.json": "05ec0330e70baf0c4c2a430c359fdff9cd00595b7bc0877affad88dbd88c734e",
+  "geometries/xyz/thioformaldehyde-S-oxide.xyz": "b460ed9212175b0b705ec707a5d5fcbc8be61a061eab40246bd10615fd73669a",
+  "data/json/MAIN/Thioformaldehyde-S-oxide.json": "72d6961757ee5afc2cc91a5269604390c74192015cf9eda15d1810f05c13ef27",
+  "geometries/xyz/thioformaldehyde_1.xyz": "f5d5e3e34870a07d3cd2eb57d15b985c5089560db963a7d4d60eadc25544e24a",
+  "data/json/MAIN/Thioformaldehyde.json": "7dde9bda718e0b7edcd61acc0f2bf11d3d803d8127d357ef0c4b75571436c05f",
+  "geometries/xyz/thiophene.xyz": "21f7098117c0c2f7317de12713c72b2827a8bbe78e757b16226a781a37855857",
+  "data/json/MAIN/Thiophene.json": "35edd646136d39ee105007e8b4740e5505ff391a3efbc0a774001694e96133a1",
+  "geometries/xyz/thiopropynal.xyz": "09a8b74907ccf4d77505b8009d615809875b81af791bd2146bf4bf6c0fa90e46",
+  "data/json/MAIN/Thiopropynal.json": "365fff68150d6550cea7095b46eade4f9d4a56e2a3316b01437a03f40bfc884b",
+  "geometries/xyz/triazapentalene.xyz": "c7065b763388f5de77e070813a1ec18ec58b8cf8c7d61cad1c4721a146c1eedf",
+  "data/json/MAIN/Triazapentalene.json": "7acd71e3cbd423e36f1c2595137cb64c755b1de7ab9719714be0006a75cf602e",
+  "geometries/xyz/triazine.xyz": "0bf79ca344dc0b4437f7c19e0f09a084d16dfc86e0d1dd840376fbd40f3e86a4",
+  "data/json/MAIN/Triazine.json": "c27445b904448b55190dd7b69cd5cea9e29308b2d25fbd29da3432f117baf2bc",
+  "geometries/xyz/water.xyz": "95d73fec4cfc84a43fe01725301de07c5832ab8d3f1f6297a16168bb9b4eff7a",
+  "data/json/MAIN/Water.json": "4f5a90aa1829764dd777603d31916895cf540c58b97fe0ed486a4d92752cb2fb",
+  "geometries/xyz/anthracene.xyz": "f6cc46b556b9e266c60f2da9f8caeca34425935aff4bcf3f17ac7d6a04821b3e",
+  "data/json/CHROM/Anthracene.json": "a040c869463e5389c41312fabd67fd3115e38c5ff436dd97ed9127049b7a9eda",
+  "geometries/xyz/anthraquinone.xyz": "01054fbdded843196c375541fbf22a6b9e354400a65871a85473690c3017e7a1",
+  "data/json/CHROM/Anthraquinone.json": "28016a2639a90b43856bb029fc714ee98126c23c6c95f752c99611f321abb0d1",
+  "geometries/xyz/azobenzene.xyz": "12c6c1424f53e05e618c686fb83f3877030b57cdee3a173598ff65d4ba8d0b9c",
+  "data/json/CHROM/Azobenzene.json": "7031b4a1d3b011f7ce4ceb9cc0334853e6f92529d99c157b6f592e57887ee0c8",
+  "geometries/xyz/BODIPY.xyz": "84cd4f316734e8056f505c2c0bc81af46d5054bf5650c531a17e6ef29324e84e",
+  "data/json/CHROM/BODIPY.json": "0453f5a5648db366963563cc79f905a7651fcd8ff5ed2fadaf12c19e942b2251",
+  "geometries/xyz/bimane_anti.xyz": "dec603ba8d77b4c0dd4aa8aaac8390fab2f94db6ff9cbbf76862b621aaca545f",
+  "data/json/CHROM/Bimane_Anti.json": "45a3da39a98a7a5ba58d395eb535e819760c08f0ec4c6e95254f2ee245d23f68",
+  "geometries/xyz/bimane_syn.xyz": "f0497aef88886f3704e161048abf42dcf042beb03fb1e6e4e22db93448d1199d",
+  "data/json/CHROM/Bimane_Syn.json": "9aa6ce5b4f9be15555de69370776d8ec26891e5c8ab041e68ddedd844b1c74a5",
+  "geometries/xyz/coumarin.xyz": "5ff749c6b55c1f207a435f276ae25fb6034877f2e7d82fca5b9cc422e2cc553a",
+  "data/json/CHROM/Coumarin.json": "a4969a8c6e18c8755b21e9350a504ff00314f6cbf3a35a5af482505122d576dc",
+  "geometries/xyz/cyclazine.xyz": "40d9bbca31d1b6e638013ebff9567591751526a7cee53eecc162a48c07d2df99",
+  "data/json/CHROM/Cyclazine.json": "b274effd449843c057814f25c00521848311c5099db2c26b2c60bd47a9810f32",
+  "geometries/xyz/diketopyrrolopyrrole.xyz": "eb685da260d81c26a6b9e9599b4e51456a09fd3fd3f6dbef1aa3bb00d2f64c7f",
+  "data/json/CHROM/Diketopyrrolopyrrole.json": "2c56e803a26da8576d7cad21d1163ba30484c62c5afc61430eba77469121ba2f",
+  "geometries/xyz/heptazine.xyz": "36146d6dd816760df3460ffdfaf977dcf5d1f092c3667f770303dc1f9348f349",
+  "data/json/CHROM/Heptazine.json": "2f43df4687389817f458722bc2ba94f290fc58a54ef9faec2564636ba0fd37e9",
+  "geometries/xyz/indacene_1.xyz": "10e80d7156b023d1cacec896d6d7373e29ff4e85b06ee82d54077e8e2dcf29ad",
+  "data/json/CHROM/Indacene_C2h.json": "85d8e63c3e47b56cea56dfd76009c41c00ef43d0714663387deffa7452887e83",
+  "geometries/xyz/naphthalimide.xyz": "d4827a37c48505d40e15be102df7aee9ad4fce672b1c402911251aa9d931e7db",
+  "data/json/CHROM/Naphthalimide.json": "693dc8fdcadc999a9480ccd226fa0a42b8c01446001baa143b3039664f622af7",
+  "geometries/xyz/naphthoquinone.xyz": "237a88351e58e509e328650a5eb57eb0151a0acac52b7feda391ba6bbf011028",
+  "data/json/CHROM/Napthoquinone.json": "83657027cea7e60fb9df93aa442f11c8ab127d9d9933099a7e1d70cdf5838231",
+  "geometries/xyz/phenazine.xyz": "dde907dc8203a20102895b5643264fa21a237f57f5563a23819bb7293594eb3b",
+  "data/json/CHROM/Phenazine.json": "1387b8fe50242e406559d50bcb6a2f141a7c5026b9151818c13a9b9e9a4b6241",
+  "geometries/xyz/phthalimide.xyz": "305717ae0036d643df96c6864a0acac55c1a9e5e3dce8c6b05eed1e4a685da05",
+  "data/json/CHROM/Phthalimide.json": "b60dd82898134da2610097edbbb2970367e2444e2da702a44fdb47151c83a944",
+  "geometries/xyz/tolan.xyz": "b82947358812ad02e2f36b144cb2adca9d1b2624f06b324f45dd658fc0b20f06",
+  "data/json/CHROM/Tolan.json": "31dd2eb9b4594ca13e1d27204998a45e1090c86169c4c4694d10709c51b75915",
+  "geometries/xyz/aza-BODIPY.xyz": "d7fbfd1f1952ead457e89688eb718ce7b5759c65ae4975d836cca391f5087e51",
+  "data/json/CHROM/aza-BODIPY.json": "2ce725ae8c5637cdd4814afc0f9d1fd59ba5f648d7ac19f87cc1e10f01d9ed17",
+  "geometries/xyz/adenine.xyz": "eb85ddaa431cbb64499d2e6bd22dce2f562efc7fced2eec04158f2fec02d25c2",
+  "data/json/BIO/Adenine.json": "6f10672f3a3c44ce3405d8389df88af86e225a7707375f334f7aabe67b2bf58c",
+  "geometries/xyz/cytosine.xyz": "b3890a9570a1fadacd4de1383cee229ed3541005c10c99b3d65f9b86bb16a679",
+  "data/json/BIO/Cytosine.json": "23c9f4832ac88444c8f8f84a81190be6e6df5e573644782ef51ac1ff2142ba76",
+  "geometries/xyz/guanine.xyz": "2f5878ed6614137dfd023fc9d9f2b1007e69c690ff951a8eb10e8aeff52600e6",
+  "data/json/BIO/Guanine.json": "520241216cf6607ba7c1f033a41ab07e79dec9979b969c60c5a440389c50e041",
+  "geometries/xyz/thymine.xyz": "e46ce569303f4ae6515c11adf5f4dcb2d4028058965fa693783c5facf133348e",
+  "data/json/BIO/Thymine.json": "a582f22b7b89da73cd83c7a0a2bc190622bb0fb730f07afb5aaf83e8e5fc728c",
+  "geometries/xyz/uracil.xyz": "f042c5ba35fe5d4dcd2d4869c309a2bab48f9ae98a8acd0e27f4cea815f7dd2b",
+  "data/json/BIO/Uracil.json": "7e532dd4995b3fb1fead23cf8f96b01a5dae59dde64c71d60c0d2d29ff665dda"
+ },
+ "sha256": "56fc15df4d432c61290b23fa5e728c2b624f2d766588e970aca194489897a2cc",
+ "locked_utc": "2026-12-06T03:59:56+00:00"
+}
