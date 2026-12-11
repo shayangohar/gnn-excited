@@ -169,8 +169,10 @@ def decide(rows: list[dict]) -> dict:
 
 def unpack(path: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     pool = np.load(path, allow_pickle=False)
-    off = pool["atom_offsets"]
-    return {str(k): (pool["numbers"][off[i]:off[i + 1]], pool["positions"][off[i]:off[i + 1]].astype(np.float64))
+    # Each array is read once and each slice is copied. Indexing the archive inside the loop re-reads the whole
+    # array per molecule, and a slice of it keeps that whole array alive (the selector build ran out of memory).
+    off, numbers, positions = pool["atom_offsets"], pool["numbers"], pool["positions"]
+    return {str(k): (numbers[off[i]:off[i + 1]].copy(), positions[off[i]:off[i + 1]].astype(np.float64))
             for i, k in enumerate(pool["molecule_key"])}
 
 

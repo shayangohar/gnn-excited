@@ -42,13 +42,14 @@ case "${PART:?set PART}" in
   build)
     use_venv
     python -m pytest tests/test_conformer_selector.py tests/test_conformer_precision.py -q -p no:cacheprovider
-    python scripts/build_selector_data.py sample --out-dir $D
     export TMPDIR=/tmp/$USER/selector_$SLURM_JOB_ID && mkdir -p $TMPDIR
     W=${SLURM_CPUS_PER_TASK:-32}
-    python scripts/build_conformer_pool.py --xtb $HOME/software/xtb/bin/xtb --workers $W --n-conf 10 \
-      --geometries $D/sel_train.csv --out $D/sel_train_pool.npz --csv $D/sel_train_conformers.csv
-    python scripts/build_conformer_pool.py --xtb $HOME/software/xtb/bin/xtb --workers $W --n-conf 30 \
-      --geometries $D/sel_dev.csv --out $D/sel_dev_pool.npz --csv $D/sel_dev_conformers.csv
+    # A pool that is already built is kept (a re-run after a failed distance step does not rebuild it).
+    [ -s $D/sel_train.csv ] && [ -s $D/sel_dev.csv ] || python scripts/build_selector_data.py sample --out-dir $D
+    [ -s $D/sel_train_pool.npz ] || python scripts/build_conformer_pool.py --xtb $HOME/software/xtb/bin/xtb --workers $W \
+      --n-conf 10 --geometries $D/sel_train.csv --out $D/sel_train_pool.npz --csv $D/sel_train_conformers.csv
+    [ -s $D/sel_dev_pool.npz ] || python scripts/build_conformer_pool.py --xtb $HOME/software/xtb/bin/xtb --workers $W \
+      --n-conf 30 --geometries $D/sel_dev.csv --out $D/sel_dev_pool.npz --csv $D/sel_dev_conformers.csv
     rm -rf $TMPDIR
     for s in sel_train sel_dev; do
       python scripts/build_selector_data.py rmsd --pool $D/${s}_pool.npz --out $D/${s}_rmsd.csv --workers $W

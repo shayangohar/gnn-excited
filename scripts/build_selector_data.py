@@ -92,9 +92,10 @@ def main() -> None:
     conformers = unpack(args.pool)
     wanted = {ck.split(":c")[0] for ck in conformers}
     label = np.load(args.label_packed, allow_pickle=False)
-    off = label["atom_offsets"]
-    reference = {str(k): (label["numbers"][off[i]:off[i + 1]], label["positions"][off[i]:off[i + 1]].astype(np.float64))
+    off, numbers, positions = label["atom_offsets"], label["numbers"], label["positions"]  # read once (see unpack)
+    reference = {str(k): (numbers[off[i]:off[i + 1]].copy(), positions[off[i]:off[i + 1]].astype(np.float64))
                  for i, k in enumerate(label["molecule_key"]) if str(k) in wanted}
+    del numbers, positions
     tasks = [(ck.split(":c")[0], int(ck.split(":c")[1]), reference[ck.split(":c")[0]], geo)
              for ck, geo in conformers.items() if ck.split(":c")[0] in reference]
     with Pool(args.workers) as pool:

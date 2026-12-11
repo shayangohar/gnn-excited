@@ -40,6 +40,17 @@ def test_kabsch_rmsd_rotation_and_mirror():
     assert report.bin_label(0) == "0-0.05" and report.bin_label(len(report.EDGES) - 2) == "1+"
 
 
+def test_unpack_copies_each_slice(tmp_path):
+    path = tmp_path / "pool.npz"
+    np.savez(path, molecule_key=np.array(["a:c0", "b:c0"]), atom_offsets=np.array([0, 2, 5]),
+             numbers=np.array([6, 1, 8, 1, 1]), positions=np.arange(15, dtype=np.float32).reshape(5, 3))
+    out = report.unpack(str(path))
+    assert list(out) == ["a:c0", "b:c0"]
+    assert out["b:c0"][0].tolist() == [8, 1, 1] and out["b:c0"][1].shape == (3, 3)
+    # A slice (view) would keep the whole array of the archive alive, once per molecule.
+    assert all(array.base is None for pair in out.values() for array in pair)
+
+
 @pytest.mark.parametrize("smiles", ["CCO", "CC(N)O", "C", "CC", "CC#C", "CC(C)(C)O", "c1ccccc1"])
 def test_matched_rmsd_ignores_rotation_and_atom_order(smiles):
     numbers, positions = _molecule(smiles)
