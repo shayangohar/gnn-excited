@@ -34,7 +34,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gnn_excited.losses import qm9gwbse_loss, target_layout  # noqa: E402
+from gnn_excited.losses import adjacent_pairs, qm9gwbse_loss, target_layout  # noqa: E402
 from gnn_excited.metrics import batch_mae  # noqa: E402
 
 BACKBONE_OVERRIDES = {
@@ -173,6 +173,52 @@ def spherical_invariants(x: torch.Tensor) -> torch.Tensor:
     return torch.cat(parts, dim=-1)
 
 
+RICH_READOUTS = ("rich", "rich_contract", "rich_wide")
+
+
+class ChannelContraction(nn.Module):
+    """Extra per-atom invariants for the rich readout (TASK-388 arm M3, KNOW-384).
+
+    spherical_invariants keeps one norm per channel and angular order l >= 1, so the head cannot tell
+    whether two channels point the same way. For every feature map (the final embedding and each captured
+    block output) and every l >= 1, `pairs` pairs of learned channel mixtures u, v (weights shared over the
+    2l+1 components) are contracted over the components: u.v / sqrt((|u|^2 + |v|^2) / 2 + eps). The value
+    does not change when the molecule is rotated or reflected, has the scale of a norm, and equals |u|
+    when u = v.
+
+    mode="wide" is the control: the same weights and formula applied to the per-channel norms of that l
+    (a single "component"), which holds nothing the head does not already receive.
+    """
+
+    def __init__(self, channels: int, lmax: int, maps: int, pairs: int = 16, mode: str = "contract"):
+        super().__init__()
+        if mode not in ("contract", "wide"):
+            raise ValueError(f"unknown contraction mode {mode!r}")
+        self.lmax, self.maps, self.pairs, self.mode = int(lmax), int(maps), int(pairs), mode
+        bound = 1.0 / math.sqrt(channels)
+        self.left = nn.Parameter(torch.empty(self.maps, self.lmax, self.pairs, channels).uniform_(-bound, bound))
+        self.right = nn.Parameter(torch.empty(self.maps, self.lmax, self.pairs, channels).uniform_(-bound, bound))
+
+    @property
+    def out_dim(self) -> int:
+        return self.maps * self.lmax * self.pairs
+
+    def forward(self, xs: list[torch.Tensor]) -> torch.Tensor:
+        """xs: `maps` tensors [N, (lmax+1)^2, C] -> [N, maps * lmax * pairs]."""
+        if len(xs) != self.maps:
+            raise ValueError(f"expected {self.maps} feature maps, got {len(xs)}")
+        parts = []
+        for k, x in enumerate(xs):
+            for l in range(1, self.lmax + 1):
+                block = x[:, l * l:(l + 1) ** 2, :]
+                if self.mode == "wide":
+                    block = block.norm(dim=1, keepdim=True)
+                u, v = block @ self.left[k, l - 1].T, block @ self.right[k, l - 1].T
+                scale = (0.5 * (u.pow(2).sum(dim=1) + v.pow(2).sum(dim=1)) + 1e-8).sqrt()
+                parts.append((u * v).sum(dim=1) / scale)
+        return torch.cat(parts, dim=-1)
+
+
 def _capture_block_output(module, inputs, output):
     # Stored on the block itself (not a closure) so deep copies (EMA) capture their own outputs.
     module._gnn_captured = output[0] if isinstance(output, tuple) else output
@@ -203,6 +249,9 @@ class UMAExcitedState(nn.Module):
     readout="l0_mean" (TASK-211): l=0 node features, per-atom heads, per-molecule mean.
     readout="rich" (TASK-250, DOC-248 L3): l=0 plus per-l norms of the final embedding and of the
     last `readout_layers` block outputs, mean+std pooled.
+    readout="rich_contract" (TASK-388) appends `contract_pairs` cross-channel contractions per angular
+    order and feature map (ChannelContraction); readout="rich_wide" is its control with the same weights.
+    Both count as rich wherever a rich readout is required.
 
     aux_columns (TASK-287, rich readout only) adds a second-fidelity energy head, called with
     forward(batch, fidelity="aux"). aux_mode="heads": the fidelities share only the backbone.
@@ -219,10 +268,12 @@ class UMAExcitedState(nn.Module):
 
     def __init__(self, backbone, target_columns, target_mean, target_std, embed_dim: int = 128, head_hidden: int = 256,
                  readout: str = "l0_mean", readout_layers: int = 0, lmax: int = 2,
-                 aux_columns=None, aux_mean=None, aux_std=None, aux_mode: str = "heads"):
+                 aux_columns=None, aux_mean=None, aux_std=None, aux_mode: str = "heads", contract_pairs: int = 16):
         super().__init__()
         self.backbone = backbone
         self.readout = readout
+        self.rich = readout in RICH_READOUTS
+        self.contraction = None
         self.readout_layers = int(readout_layers)
         self.target_columns = tuple(target_columns)
         self.energy_indices, self.oscillator_indices = target_layout(self.target_columns)
@@ -231,8 +282,13 @@ class UMAExcitedState(nn.Module):
                 raise ValueError("readout_layers requires readout='rich'")
             self.energy_head = _head(embed_dim, head_hidden, len(self.energy_indices))
             self.oscillator_head = _head(embed_dim, head_hidden, len(self.oscillator_indices)) if self.oscillator_indices else None
-        elif readout == "rich":
+        elif self.rich:
             in_dim = embed_dim * (lmax + 1) * (1 + self.readout_layers)
+            if readout != "rich":
+                # Built before the heads, so both modes leave the random stream of the head init alike.
+                self.contraction = ChannelContraction(embed_dim, lmax, 1 + self.readout_layers, int(contract_pairs),
+                                                      mode="contract" if readout == "rich_contract" else "wide")
+                in_dim += self.contraction.out_dim
             self.energy_head = _PooledHead(in_dim, head_hidden, len(self.energy_indices))
             self.oscillator_head = _PooledHead(in_dim, head_hidden, len(self.oscillator_indices)) if self.oscillator_indices else None
             if self.readout_layers:
@@ -250,7 +306,7 @@ class UMAExcitedState(nn.Module):
         self.shots_head = None
         self.fidelity_heads = nn.ModuleDict()  # empty: no state-dict keys, so older checkpoints still load
         if self.aux_mode is not None:
-            if readout != "rich" or aux_mode not in ("heads", "delta"):
+            if not self.rich or aux_mode not in ("heads", "delta"):
                 raise ValueError("aux targets need readout='rich' and aux_mode 'heads' or 'delta'")
             if aux_mode == "delta" and [self.target_columns[i] for i in self.energy_indices] != list(aux_columns):
                 raise ValueError("aux_mode='delta' needs aux columns equal to the GW energy columns, in state order")
@@ -259,20 +315,21 @@ class UMAExcitedState(nn.Module):
             self.register_buffer("aux_std", torch.as_tensor(aux_std, dtype=torch.float32))
 
     def heads(self) -> list[nn.Module]:
-        heads = (self.energy_head, self.oscillator_head, self.aux_head, self.shots_head, *self.fidelity_heads.values())
+        heads = (self.energy_head, self.oscillator_head, self.aux_head, self.shots_head, *self.fidelity_heads.values(),
+                 self.contraction)
         return [h for h in heads if h is not None]
 
     def add_shots_head(self) -> None:
         """Add the shots head as a copy of the current GW energy head. Call it after loading the weights
         to start from, and before building the optimizer and the EMA copy."""
-        if self.readout != "rich":
+        if not self.rich:
             raise ValueError("a shots head needs readout='rich'")
         self.shots_head = copy.deepcopy(self.energy_head)
 
     def add_fidelity_head(self, name: str) -> None:
         """Add a named energy head as a copy of the current GW energy head. A head the starting checkpoint
         already holds is added before loading it (the copy is then overwritten); a new one after."""
-        if self.readout != "rich":
+        if not self.rich:
             raise ValueError("a fidelity head needs readout='rich'")
         if name in ("gw", "aux", "shots") or name in self.fidelity_heads:
             raise ValueError(f"fidelity head name {name!r} is reserved or repeated")
@@ -280,15 +337,18 @@ class UMAExcitedState(nn.Module):
 
     def rich_features(self, embedding) -> torch.Tensor:
         """Per-atom rich-readout input: invariants of the final embedding and the captured block outputs."""
-        xs = [embedding["node_embedding"]]
-        xs += [self.backbone.blocks[-1 - k]._gnn_captured for k in range(1, self.readout_layers + 1)]
-        return torch.cat([spherical_invariants(x.float()) for x in xs], dim=-1)
+        xs = [embedding["node_embedding"].float()]
+        xs += [self.backbone.blocks[-1 - k]._gnn_captured.float() for k in range(1, self.readout_layers + 1)]
+        parts = [spherical_invariants(x) for x in xs]
+        if self.contraction is not None:
+            parts.append(self.contraction(xs))
+        return torch.cat(parts, dim=-1)
 
     def forward(self, batch, fidelity: str = "gw"):
         num_molecules = int(batch.natoms.numel())
         embedding = self.backbone(batch)
         node_batch = embedding["batch"]
-        if self.readout == "rich":
+        if self.rich:
             per_atom = self.rich_features(embedding)
             if fidelity == "aux":
                 return self.aux_head(per_atom, node_batch, num_molecules) * self.aux_std + self.aux_mean
@@ -415,11 +475,66 @@ def loss_kwargs(loss_cfg: dict[str, Any]) -> dict[str, float]:
         "gap_weight": float(loss_cfg.get("gap_weight", 0.0)),
         "ordering_weight": float(loss_cfg.get("ordering_weight", 0.0)),
         "ordering_margin": float(loss_cfg.get("ordering_margin", 0.0)),
+        # TASK-388: "spin" keeps the ordering (and gap) pairs within each spin; the default is the old layout.
+        "ordering_scope": str(loss_cfg.get("ordering_scope", "interleaved")),
+        "gap_scope": str(loss_cfg.get("gap_scope", "interleaved")),
+    }
+
+
+def huber_values(spec, names: list[str], calibrated: list[float] | None, what: str) -> list[float]:
+    """One delta per name from a config value: "auto" (the calibrated medians), a number, a {name: value}
+    mapping or a list in the order of `names`."""
+    if spec is None:
+        raise ValueError(f"{what} is required with loss.energy_loss: huber")
+    if spec == "auto":
+        if calibrated is None:
+            raise ValueError(f"{what}: 'auto' needs loss.huber_calibration_molecules")
+        values = list(calibrated)
+    elif isinstance(spec, dict):
+        values = [float(spec[name]) for name in names]
+    elif isinstance(spec, (list, tuple)):
+        values = [float(v) for v in spec]
+    else:
+        values = [float(spec)] * len(names)
+    if len(values) != len(names) or not all(math.isfinite(v) and v > 0 for v in values):
+        raise ValueError(f"{what}: need {len(names)} positive values, got {values}")
+    return values
+
+
+@torch.no_grad()
+def calibrate_residuals(model, dataset, target_columns, gap_pairs, device, molecules: int, seed: int, batch_size: int,
+                        autocast_dtype=None) -> dict[str, Any]:
+    """Median absolute residual of every energy column and gap pair on a seeded subset of `dataset` (the
+    training molecules), for the Huber deltas; also the share of squared energy error held by the 1% of
+    molecules with the largest error. Its loader has no workers and its own generator, so the run's random
+    streams are the same with and without the calibration."""
+    rows = np.random.default_rng(seed).choice(len(dataset), size=min(int(molecules), len(dataset)), replace=False)
+    loader = DataLoader(torch.utils.data.Subset(dataset, sorted(rows.tolist())), batch_size=batch_size, shuffle=False,
+                        num_workers=0, collate_fn=collate, generator=torch.Generator().manual_seed(seed))
+    model.eval()
+    residuals = []
+    for batch, target, _ in loader:
+        with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+            pred = model(batch.to(device))
+        residuals.append(pred.float().cpu() - target)
+    residual = torch.cat(residuals)
+    energy, _ = target_layout(target_columns)
+    squared = residual[:, list(energy)].pow(2).sum(dim=1)
+    top = max(1, len(squared) // 100)
+    lower, upper = [i for i, _ in gap_pairs], [j for _, j in gap_pairs]
+    return {
+        "molecules": int(len(residual)),
+        "energy_columns": [str(target_columns[i]) for i in energy],
+        "energy_median_abs_residual_eV": residual[:, list(energy)].abs().median(dim=0).values.tolist(),
+        "gap_pairs": [f"{target_columns[i]}>{target_columns[j]}" for i, j in gap_pairs],
+        "gap_median_abs_residual_eV": (residual[:, upper] - residual[:, lower]).abs().median(dim=0).values.tolist() if gap_pairs else [],
+        "top_1pct_share_of_squared_energy_error": float(squared.topk(top).values.sum() / squared.sum().clamp_min(1e-30)),
     }
 
 
 @torch.no_grad()
-def evaluate(model, loader, target_columns, loss_cfg, device, autocast_dtype=None, keys=None, predictions_path=None):
+def evaluate(model, loader, target_columns, loss_cfg, device, autocast_dtype=None, keys=None, predictions_path=None,
+             loss_extra=None):
     model.eval()
     predictions, targets, rows = [], [], []
     total_loss, total_n = 0.0, 0
@@ -428,7 +543,7 @@ def evaluate(model, loader, target_columns, loss_cfg, device, autocast_dtype=Non
         with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
             pred = model(batch)
         pred = pred.float()
-        loss = qm9gwbse_loss(pred, target, target_columns, **loss_kwargs(loss_cfg))
+        loss = qm9gwbse_loss(pred, target, target_columns, **loss_kwargs(loss_cfg), **(loss_extra or {}))
         total_loss += float(loss) * target.size(0)
         total_n += target.size(0)
         predictions.append(pred.cpu())
@@ -598,6 +713,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         readout=str(model_cfg.get("readout", "l0_mean")), readout_layers=int(model_cfg.get("readout_layers", 0)),
         lmax=int(model_cfg.get("lmax", 2)),
         aux_columns=aux_columns, aux_mean=aux_mean, aux_std=aux_std, aux_mode=str(aux_cfg.get("mode", "heads")),
+        contract_pairs=int(model_cfg.get("contract_pairs", 16)),
     ).to(device)
     if head_init_seed is not None:
         torch.manual_seed(seed)
@@ -672,6 +788,32 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         ),
     )
     autocast_dtype = torch.bfloat16 if bool(train_cfg.get("bf16", False)) else None
+    # loss.energy_loss: huber (TASK-388 arm M2): squared error with linear tails on the GW energies (and on
+    # the gaps when loss.huber_gap_delta is set). The deltas are numbers, per-name mappings, or "auto":
+    # the median absolute residual of the starting model on loss.huber_calibration_molecules seeded training
+    # molecules, which only means something with training.init_checkpoint. The calibration alone (no
+    # huber) just records those medians. The aux, shots and fidelity-head losses stay squared error.
+    loss_extra: dict[str, Any] = {}
+    calibration = None
+    gap_pairs = adjacent_pairs(target_columns, loss_kwargs(loss_cfg)["gap_scope"])
+    if loss_cfg.get("huber_calibration_molecules") and epochs:
+        calibration = calibrate_residuals(model, datasets["train"], target_columns, gap_pairs, device,
+                                          int(loss_cfg["huber_calibration_molecules"]), seed + 100,
+                                          int(train_cfg["batch_size"]), autocast_dtype)
+        print("HUBER_CALIBRATION " + json.dumps(calibration), flush=True)
+    energy_loss = str(loss_cfg.get("energy_loss", "mse"))
+    if energy_loss == "huber":
+        if loss_cfg.get("huber_delta") == "auto" and not init_checkpoint:
+            raise ValueError("loss.huber_delta: auto needs training.init_checkpoint (an untrained head has no meaningful residual)")
+        energy_names = [str(target_columns[i]) for i in target_layout(target_columns)[0]]
+        loss_extra = {"energy_loss": "huber", "huber_delta": huber_values(
+            loss_cfg.get("huber_delta"), energy_names, calibration and calibration["energy_median_abs_residual_eV"], "loss.huber_delta")}
+        if loss_cfg.get("huber_gap_delta") is not None:
+            loss_extra["huber_gap_delta"] = huber_values(
+                loss_cfg["huber_gap_delta"], [f"{target_columns[i]}>{target_columns[j]}" for i, j in gap_pairs],
+                calibration and calibration["gap_median_abs_residual_eV"], "loss.huber_gap_delta")
+    elif energy_loss != "mse":
+        raise ValueError(f"unknown loss.energy_loss {energy_loss!r}")
     max_grad_norm = float(train_cfg.get("max_grad_norm", 0.0))
     skip_nonfinite = bool(train_cfg.get("skip_nonfinite_batches", True))
     max_hours = float(train_cfg.get("max_hours", 1e9))
@@ -717,6 +859,8 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
         "head_init_seed": head_init_seed,
         "backbone_lr_groups": [(g["name"], g["lr"]) for g in backbone_groups],
         "fused_adamw": fused_adamw,
+        "huber_calibration": calibration,
+        "loss_extra": loss_extra or None,
     }
     print(json.dumps({k: summary[k] for k in ("split_sizes", "parameters", "gpu")}), flush=True)
 
@@ -760,7 +904,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
                 batch, target = batch.to(device), target.to(device)
                 with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
                     pred = model(batch)
-                loss = qm9gwbse_loss(pred.float(), target, target_columns, **loss_kwargs(loss_cfg))
+                loss = qm9gwbse_loss(pred.float(), target, target_columns, **loss_kwargs(loss_cfg), **loss_extra)
                 if not torch.isfinite(loss):
                     if not skip_nonfinite:
                         raise FloatingPointError(f"non-finite training loss at epoch {epoch} step {step}")
@@ -815,7 +959,7 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
                 print(f"epoch {epoch} step {step}/{steps_per_epoch} loss {running / max(seen, 1):.5f} {rate:.0f} mol/s", flush=True)
         train_seconds = time.perf_counter() - epoch_start
         eval_model = ema.module if ema is not None else model
-        val_metrics = evaluate(eval_model, val_loader, target_columns, loss_cfg, device, autocast_dtype)
+        val_metrics = evaluate(eval_model, val_loader, target_columns, loss_cfg, device, autocast_dtype, loss_extra=loss_extra)
         record = {
             "epoch": epoch,
             "train_loss": running / max(seen, 1),
@@ -879,10 +1023,15 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     keys = [str(k) for k in arrays["molecule_key"]]
     predictions_path = summary_path.with_name(summary_path.name.replace(".summary.json", ".test_predictions.csv"))
     val_predictions_path = summary_path.with_name(summary_path.name.replace(".summary.json", ".val_predictions.csv"))
-    val_metrics = evaluate(model, val_loader, target_columns, loss_cfg, device, autocast_dtype, keys, val_predictions_path)
-    test_metrics = evaluate(model, test_loader, target_columns, loss_cfg, device, autocast_dtype, keys, predictions_path)
+    val_metrics = evaluate(model, val_loader, target_columns, loss_cfg, device, autocast_dtype, keys, val_predictions_path,
+                           loss_extra=loss_extra)
+    # evaluation.skip_test (TASK-388): leave the test split unread; a later evaluation.checkpoint_path run
+    # scores it once the arm has passed its gate on val.
+    skip_test = bool(eval_cfg.get("skip_test", False))
+    test_metrics = None if skip_test else evaluate(model, test_loader, target_columns, loss_cfg, device, autocast_dtype, keys,
+                                                   predictions_path, loss_extra=loss_extra)
     summary.update(status="completed", completed_at=_utc_now(), best_epoch=best_epoch, val_metrics=val_metrics,
-                   test_metrics=test_metrics, predictions_csv_path=str(predictions_path),
+                   test_metrics=test_metrics, predictions_csv_path=None if skip_test else str(predictions_path),
                    val_predictions_csv_path=str(val_predictions_path))
     if aux_cfg:
         summary["aux"]["val_energy_eV_mae"] = evaluate_aux(model, aux_loaders["val"], device, autocast_dtype)
@@ -900,9 +1049,9 @@ def run(config: dict[str, Any], config_path: str) -> dict[str, Any]:
     if done:
         summary["post_inference"] = done[0] if isinstance(post_cfg, dict) else done
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print("TEST " + json.dumps(test_metrics), flush=True)
+    print(("TEST " + json.dumps(test_metrics)) if test_metrics is not None else "TEST skipped (evaluation.skip_test)", flush=True)
     if wandb_run is not None:
-        wandb_run.summary.update({f"test_{k}": v for k, v in test_metrics.items()} | {"best_epoch": best_epoch})
+        wandb_run.summary.update({f"test_{k}": v for k, v in (test_metrics or {}).items()} | {"best_epoch": best_epoch})
         wandb_run.finish()
     return summary
 
