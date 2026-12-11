@@ -13,6 +13,11 @@ scripts/fewshot_qm8_report.py, fitted on the lock's few-shot draws (scripts/buil
 `verdict` applies the rule written in TASK-370 before the runs: transfer holds for a new simulator on new
 chemistry only if, at k = 100 and k = 400, the fine-tune beats both the raw control and the constant shift,
 paired intervals excluding 0.
+
+--half test (TASK-376, after the freeze) scores the locked test split once: it needs --confirm-final, every
+run of runs/fewshot_bs1500_final (scripts/build_bs1500_fewshot.py --final) and refuses to overwrite its report.
+The shots, their zero-shot predictions and their features stay those of the open pool; only the held-out
+molecules change. The test labels are read here and nowhere else.
 """
 from __future__ import annotations
 
@@ -45,22 +50,41 @@ def verdict(rows_by_k: dict[str, dict], ks: tuple[str, ...] = RULE_KS) -> dict:
             "claim": "transfer_holds_new_simulator_new_chemistry" if raw and shift else "report_as_limit"}
 
 
-def main() -> None:
+def final_inputs(run_dir: Path, lock: dict, feature_prefixes: list[str]) -> list[Path]:
+    """Every file the test report needs. All must exist before a test label is read."""
+    ks = sorted({int(k) for draw in lock["few_shot_draws"] for k in draw})
+    runs = [run_dir / f"testpool_{arm}_d{d}_k{k}.csv" for arm in ("gw", "raw") for d in range(len(lock["few_shot_draws"])) for k in ks]
+    return [run_dir / "testpool_k0.csv", *runs, *(Path(f"{p}.meta.npz") for p in feature_prefixes)]
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lock", default="configs/benchmarks/bs1500.lock.json")
-    parser.add_argument("--labels", default="data/processed/bs1500_fewshot/labels.csv")
-    parser.add_argument("--run-dir", default="runs/fewshot_bs1500")
+    parser.add_argument("--raw", default="data/raw/benchmarks")
+    parser.add_argument("--labels", default="data/processed/bs1500_fewshot/labels.csv", help="shot-pool and dev labels (open)")
+    parser.add_argument("--half", choices=["dev", "test"], default="dev")
+    parser.add_argument("--confirm-final", action="store_true", help="required with --half test: the split is scored once")
+    parser.add_argument("--run-dir", default=None, help="default runs/fewshot_bs1500 (dev) or runs/fewshot_bs1500_final (test)")
+    parser.add_argument("--k0", default="runs/fewshot_bs1500/pool_k0.csv", help="zero-shot prediction of the open pool")
     parser.add_argument("--features", default="data/processed/uma_features/bs1500pool_he_heads_s17")
     parser.add_argument("--features-uma", default="data/processed/uma_features/bs1500pool_uma_s")
-    parser.add_argument("--report", default="runs/fewshot_bs1500_report.json")
-    args = parser.parse_args()
+    parser.add_argument("--features-test", default="data/processed/uma_features/bs1500test_he_heads_s17")
+    parser.add_argument("--features-uma-test", default="data/processed/uma_features/bs1500test_uma_s")
+    parser.add_argument("--freeze", default="runs/benchmarks/freeze.json")
+    parser.add_argument("--report", default=None, help="default runs/fewshot_bs1500_report.json (dev) or ..._test.json")
+    args = parser.parse_args(argv)
+    final = args.half == "test"
+    run_dir = Path(args.run_dir or ("runs/fewshot_bs1500_final" if final else "runs/fewshot_bs1500"))
+    report_path = Path(args.report or ("runs/fewshot_bs1500_report_test.json" if final else "runs/fewshot_bs1500_report.json"))
+    if final and not args.confirm_final:
+        raise SystemExit("--half test scores the locked test split; pass --confirm-final (once per reported result)")
+    if final and report_path.exists():
+        raise SystemExit(f"{report_path} exists: the test split was already scored")
     lock = json.loads(Path(args.lock).read_text(encoding="utf-8"))
     with open(args.labels, newline="", encoding="utf-8") as stream:
         labels = {r["molecule_key"]: r for r in csv.DictReader(stream)}
     if any(r["split"] == "test" for r in labels.values()):
-        raise SystemExit("the labels file holds test-split molecules; this report is dev only")
-    held = [key for key, r in labels.items() if r["split"] == "dev"]
-    run_dir = Path(args.run_dir)
+        raise SystemExit("the labels file holds test-split molecules; it must hold the shot pool and dev only")
 
     def target(keys):
         return np.array([[float(labels[k]["S1_ref_eV"]), float(labels[k]["S2_ref_eV"])] for k in keys])
@@ -71,11 +95,31 @@ def main() -> None:
     def features(table, keys):
         return np.array([table[k] for k in keys]) if table is not None else None
 
-    k0 = read_csv_columns(run_dir / "pool_k0.csv", PRED)
-    feats = pooled_features(args.features) if Path(f"{args.features}.meta.npz").exists() else None
-    feats_uma = pooled_features(args.features_uma) if Path(f"{args.features_uma}.meta.npz").exists() else None
-    y_held, p0_held = target(held), take(k0, held)
-    report = {"benchmark": "bs1500", "lock_sha256": lock["sha256"], "half": "dev", "molecules": len(held),
+    def load_features(prefix):
+        return pooled_features(prefix) if Path(f"{prefix}.meta.npz").exists() else None
+
+    k0 = read_csv_columns(args.k0, PRED)
+    feats, feats_uma = load_features(args.features), load_features(args.features_uma)
+    prefix = "testpool" if final else "pool"
+    if final:
+        missing = [str(p) for p in final_inputs(run_dir, lock, [args.features, args.features_uma, args.features_test, args.features_uma_test])
+                   if not p.exists()]
+        if missing:
+            raise SystemExit("the test split is scored once, with every run present; missing:\n  " + "\n  ".join(missing[:12]))
+        from build_bs1500_fewshot import reference_labels  # the only place a test label is read
+
+        held = [m["id"] for m in lock["molecules"] if m["split"] == "test"]
+        reference = reference_labels(Path(args.raw) / lock["source"]["raw_dir"] / lock["source"]["table"], set(held))
+        y_held = np.array([reference[k] for k in held])
+        k0_held = read_csv_columns(run_dir / "testpool_k0.csv", PRED)
+        feats_held, feats_uma_held = pooled_features(args.features_test), pooled_features(args.features_uma_test)
+    else:
+        held = [key for key, r in labels.items() if r["split"] == "dev"]
+        y_held, k0_held, feats_held, feats_uma_held = target(held), k0, feats, feats_uma
+    p0_held = take(k0_held, held)
+    freeze = json.loads(Path(args.freeze).read_text(encoding="utf-8")) if Path(args.freeze).exists() else None
+    report = {"benchmark": "bs1500", "lock_sha256": lock["sha256"], "half": args.half, "final": final, "run_dir": str(run_dir),
+              "freeze_commit": freeze["commit"] if freeze else None, "molecules": len(held),
               "zero_shot": {"S1_mae_eV": float(np.abs(p0_held - y_held)[:, 0].mean()), "E_agg_eV": float(np.abs(p0_held - y_held).mean()),
                             "S1_signed_eV": float((p0_held - y_held)[:, 0].mean()), "S1_spearman": spearman(p0_held[:, 0], y_held[:, 0])},
               "k": {}, "raw_control_training": {}, "missing": []}
@@ -83,7 +127,7 @@ def main() -> None:
         draws, curves = [], []
         for d, draw in enumerate(lock["few_shot_draws"]):
             shots = draw[str(k)]
-            paths = {"finetune": run_dir / f"pool_gw_d{d}_k{k}.csv", "uma_finetune": run_dir / f"pool_raw_d{d}_k{k}.csv"}
+            paths = {"finetune": run_dir / f"{prefix}_gw_d{d}_k{k}.csv", "uma_finetune": run_dir / f"{prefix}_raw_d{d}_k{k}.csv"}
             report["missing"] += [str(p) for p in paths.values() if not p.exists()]
             if not paths["finetune"].exists():
                 continue
@@ -98,7 +142,7 @@ def main() -> None:
                 curves.append(curve)
         if not draws:
             continue
-        rows = compare_arms(p0_held, y_held, draws, features(feats, held), features(feats_uma, held))
+        rows = compare_arms(p0_held, y_held, draws, features(feats_held, held), features(feats_uma_held, held))
         mean_finetune = np.mean([d["finetune"] for d in draws], axis=0)
         rows["finetune"]["S1_spearman"] = spearman(mean_finetune[:, 0], y_held[:, 0])
         rows["draws"] = len(draws)
@@ -106,9 +150,9 @@ def main() -> None:
         if curves:
             report["raw_control_training"][str(k)] = curves
     report["verdict"] = verdict(report["k"])
-    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"dev: {len(held)} molecules; zero-shot {json.dumps(report['zero_shot'])}")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"{args.half}: {len(held)} molecules; zero-shot {json.dumps(report['zero_shot'])}")
     for k, rows in report["k"].items():
         print(f"k={k} ({rows['draws']} draws)")
         for arm in ARMS:

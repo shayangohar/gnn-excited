@@ -456,6 +456,33 @@ def is_final(lock: dict, split: str | None) -> bool:
     return lock["benchmark"] == "quest2025" or split == "test"
 
 
+def lock_entries(lock: dict, split: str | None) -> list[dict]:
+    """The lock's molecules, or those of one BenchmarkSet1500 split."""
+    if lock["benchmark"] == "bs1500" and not split:
+        raise SystemExit("--split is required for bs1500")
+    return [m for m in lock["molecules"] if not split or m["split"] == split]
+
+
+def xyz_paths(lock: dict, raw: Path, split: str | None = None) -> list[Path]:
+    """Geometry files of the lock's molecules, for scripts/predict.py --xyz. predict.py names a molecule by its
+    file stem, so every stem must be the lock id and be unique."""
+    entries = lock_entries(lock, split)
+    paths = [raw / lock["source"]["raw_dir"] / m["xyz"] for m in entries]
+    stems = [p.stem for p in paths]
+    if stems != [m["id"] for m in entries] or len(set(stems)) != len(stems):
+        raise SystemExit("a geometry file stem differs from its lock id, or two molecules share a stem")
+    return paths
+
+
+def coverage(lock: dict, predictions: dict[str, dict], split: str | None = None) -> dict:
+    """Which lock molecules have a prediction and how many abstained. Reads no reference value."""
+    ids = [m["id"] for m in lock_entries(lock, split)]
+    missing = [i for i in ids if i not in predictions]
+    abstained = [i for i in ids if i in predictions and predictions[i]["singlets"]["status"] != "ok"]
+    no_triplets = [i for i in ids if i in predictions and predictions[i]["triplets"]["status"] != "ok"]
+    return {"molecules": len(ids), "missing": missing, "abstained": abstained, "without_triplets": len(no_triplets)}
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -469,6 +496,12 @@ def main(argv: list[str] | None = None) -> None:
         command = sub.add_parser(name)
         command.add_argument("--lock", required=True)
         command.add_argument("--raw", default="data/raw/benchmarks")
+    for name in ("xyz", "coverage"):  # neither reads a reference value
+        command = sub.add_parser(name)
+        command.add_argument("--lock", required=True)
+        command.add_argument("--raw", default="data/raw/benchmarks")
+        command.add_argument("--split", choices=["shot_pool", "dev", "test"], help="BenchmarkSet1500 only")
+    sub.choices["coverage"].add_argument("--predictions", required=True)
     score = sub.choices["score"]
     score.add_argument("--predictions", required=True, help="scripts/predict.py JSON for the lock's molecules")
     score.add_argument("--split", choices=["shot_pool", "dev", "test"], help="BenchmarkSet1500 only")
@@ -500,6 +533,16 @@ def main(argv: list[str] | None = None) -> None:
         return
     if problems:
         raise SystemExit("the lock or its raw files changed:\n  " + "\n  ".join(problems[:10]))
+    if args.command == "xyz":
+        print("\n".join(str(p) for p in xyz_paths(lock, raw, args.split)))
+        return
+    if args.command == "coverage":
+        found = coverage(lock, read_predictions(args.predictions), args.split)
+        print(json.dumps({**found, "missing": found["missing"][:20], "abstained": found["abstained"][:20],
+                          "n_missing": len(found["missing"]), "n_abstained": len(found["abstained"])}, indent=1))
+        if found["missing"]:
+            raise SystemExit(f"{len(found['missing'])} lock molecules have no prediction")
+        return
     if lock["benchmark"] == "bs1500" and not args.split:
         raise SystemExit("--split is required for bs1500")
     final = is_final(lock, args.split)
