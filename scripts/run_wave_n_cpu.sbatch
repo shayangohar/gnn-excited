@@ -25,6 +25,7 @@
 #   oe62h_test   N3 (iii): the one pass over the OE62H test half           (CONFIRM=1 required)
 #   method       N4 label-disagreement tables
 #   selection    N6 label-selection study
+#   visnet_prep, visnet_report   N5 second backbone (scripts/build_wave_n_visnet.py, visnet_supervision_report.py)
 set -euo pipefail
 MAIN=/projects/bhzu/gnn-excited
 CODE=${CODE:-$MAIN}
@@ -86,6 +87,19 @@ case "${PART:?set PART}" in
     fi
     use_venv
     python $CODE/scripts/selection_study.py ;;
+  visnet_prep)   # N5: manifests, splits and configs of the ViSNet runs, and a CPU smoke run of each encoder source
+    use_venv
+    python $CODE/scripts/build_wave_n_visnet.py --smoke
+    for cfg in $(cat $R/visnet/smoke/smoke.txt); do
+      python scripts/train_dimenet.py --config $cfg
+      d=$(dirname $cfg)
+      grep -q '"status": "completed"' $d/smoke.summary.json
+      test -s $d/dev_predictions.csv
+      head -1 $d/dev_predictions.csv
+      rm -f $d/smoke.pt
+      echo "SMOKE_OK $cfg"
+    done ;;
+  visnet_report) use_venv; python $CODE/scripts/visnet_supervision_report.py ;;
   *) echo "unknown PART $PART"; exit 1 ;;
 esac
 echo WAVE_N_${PART}_DONE

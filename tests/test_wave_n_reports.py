@@ -164,3 +164,24 @@ def test_selection_gate_needs_both_budgets_on_two_pools():
     assert study.gate({"a": good, "b": bad, "c": bad}) == {"pools_passing": ["a"], "decision": "report_as_negative_result"}
     assert study.labels_random_needs({10: 0.4, 100: 0.2}, 0.3) == pytest.approx(np.sqrt(1000))
     assert study.labels_random_needs({10: 0.4, 100: 0.2}, 0.1) is None
+
+
+def test_visnet_report_reads_sorted_errors_and_judges_the_sources(tmp_path):
+    import visnet_supervision_report as report
+
+    path = tmp_path / "p.csv"
+    path.write_text("molecule_key,target_S1_eV,prediction_S1_eV,target_S2_eV,prediction_S2_eV\n"
+                    "a,5.0,6.2,6.0,5.1\nb,4.0,4.0,4.5,4.9\n", encoding="utf-8")
+    err = report.read_errors(path, ["b", "a"])
+    assert np.allclose(err, [[0.0, 0.4], [0.1, 0.2]])          # molecule a: predictions sorted to (5.1, 6.2)
+    assert report.read_errors(path, ["a", "missing"]) is None and report.read_errors(tmp_path / "none.csv", ["a"]) is None
+
+    def rows(gw_minus_tddft: list[float]) -> dict:
+        return {"differences": {"tddft_minus_raw": {"ci95": [-0.2, -0.1]}, "gw_minus_raw": {"ci95": [-0.2, -0.1]},
+                                "gw_minus_tddft": {"ci95": gw_minus_tddft}}}
+
+    same = report.verdicts({"25": rows([-0.01, 0.01]), "100": rows([-0.02, 0.0])})
+    assert same == {"both_pretrained_beat_raw_at_every_k": True, "gw_not_worse_than_tddft_at_every_k": True,
+                    "gw_better_than_tddft_at_every_k": False}
+    worse = report.verdicts({"25": rows([0.01, 0.03])})
+    assert not worse["gw_not_worse_than_tddft_at_every_k"]

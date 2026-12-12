@@ -90,3 +90,40 @@ def test_raw_training_file_tiles_the_shots_and_validates_on_them():
     assert out["split"].tolist() == ["train"] * 5 + ["val"] * 2
     assert out["targets"].shape == (7, 5) and out["targets"][0].tolist() == targets["b"]
     assert out["atom_offsets"].tolist() == [0, 3, 5, 8, 10, 13, 16, 18]
+
+
+def test_visnet_manifest_tiles_the_shots_and_keeps_roles_apart():
+    import build_wave_n_visnet as visnet
+
+    base = {k: {"molecule_key": k, "S1_eV": "9", "S2_eV": "9", "status": "ok", "qm9_id": k} for k in "abcdefg"}
+    cc2 = {k: (5.0 + i, 4.0 + i) for i, k in enumerate("abcdefg")}          # deliberately unsorted
+    rows, roles = visnet.manifest_rows(base, cc2, ["a", "b", "c"], ["d", "e"], ["f", "g"], rows_per_epoch=7)
+    assert [r["molecule_key"] for r in rows] == ["a", "b", "c", "a", "b", "c", "a", "d", "e", "f", "g"]
+    assert (rows[0]["S1_eV"], rows[0]["S2_eV"]) == ("4.000000", "5.000000") and rows[0]["qm9_id"] == "a"
+    assert roles == [("a", "train"), ("b", "train"), ("c", "train"), ("d", "val"), ("e", "val"), ("f", "test"), ("g", "test")]
+    assert base["a"]["S1_eV"] == "9"                                         # the source rows are not changed
+    with pytest.raises(ValueError):
+        visnet.manifest_rows(base, cc2, ["a", "b"], ["b"], ["f"])
+    assert visnet.ROWS_PER_EPOCH * visnet.EPOCHS == 2 * 13384                # the sample count of the UMA runs
+
+
+def test_visnet_configs_differ_only_in_the_encoder_source():
+    import build_wave_n_visnet as visnet
+
+    template = _template("pubchemqc_e20_enc_qm9gwbse_full_finetune_s17.yaml")
+    cfgs = {s: visnet.run_config(template, f"visnet_{s}_d0_k25", s, "m.csv", "s.csv", "runs/wave_n/visnet", "checkpoints/wave_n")
+            for s in visnet.SOURCES}
+    assert "transfer" not in cfgs["raw"]
+    assert cfgs["tddft"]["transfer"] == {"checkpoint_path": "checkpoints/pubchemqc_s5_pretrain_e20.pt", "mode": "encoder_finetune"}
+    assert cfgs["gw"]["transfer"]["checkpoint_path"].endswith("pubchemqc_e20_enc_qm9gwbse_full_finetune_s17.pt")
+    strip = lambda c: {k: v for k, v in c.items() if k not in ("transfer", "wandb", "evaluation")} | {  # noqa: E731
+        "training": {k: v for k, v in c["training"].items() if not k.endswith("_path")}}
+    assert strip(cfgs["raw"]) == strip(cfgs["tddft"]) == strip(cfgs["gw"])
+    cfg = cfgs["gw"]
+    assert cfg["model"] == template["model"] and cfg["targets"]["columns"] == ["S1_eV", "S2_eV"]
+    assert cfg["dataset"]["manifest_path"] == "m.csv" and cfg["dataset"]["split_path"] == "s.csv"
+    assert (cfg["training"]["epochs"], cfg["training"]["batch_size"]) == (4, 8)
+    assert cfg["evaluation"]["predictions_csv_path"] == "runs/wave_n/visnet/visnet_gw_d0_k25.dev_predictions.csv"
+    tiny = visnet.smoke_config(cfg, "runs/wave_n/visnet/smoke/gw")
+    assert tiny["training"]["device"] == "cpu" and tiny["training"]["epochs"] == 1 and tiny["wandb"]["enabled"] is False
+    assert cfg["training"]["device"] == "cuda" and cfg["training"]["epochs"] == 4
