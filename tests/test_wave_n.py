@@ -1,0 +1,92 @@
+"""Wave N (TASK-392): the builder of the supervision ablation and the OE62H locked-half runs."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+yaml = pytest.importorskip("yaml")
+import build_wave_n as build  # noqa: E402
+
+
+def _template(name: str) -> dict:
+    return yaml.safe_load((ROOT / "configs" / name).read_text(encoding="utf-8"))
+
+
+def test_sources_differ_only_in_their_label_file():
+    template = _template("uma_fewshot_qm8cc2.yaml")
+    a = build.source_config(template, "src_gw2", "d/src_gw2_train.npz", "runs/wave_n", "checkpoints/wave_n", "pool.npz")
+    b = build.source_config(template, "src_pbe2", "d/src_pbe2_train.npz", "runs/wave_n", "checkpoints/wave_n", "pool.npz")
+    for cfg in (a, b):
+        assert cfg["model"]["checkpoint_path"].endswith("uma-s-1p2p1.pt") and "init_checkpoint" not in cfg["training"]
+        assert "aux" not in cfg and "shots" not in cfg and cfg["targets"]["columns"] == ["S1_eV", "S2_eV"]
+        t = cfg["training"]
+        assert (t["epochs"], t["batch_size"], t["checkpoint_metric"]) == (40, 64, "val_energy_eV_mae")
+        assert (t["backbone_lr"], t["head_lr"]) == (2e-4, 1e-3)
+        assert "TASK-392" in cfg["wandb"]["tags"]
+    strip = lambda c: {**c, "dataset": None, "post_inference": None, "wandb": None,  # noqa: E731
+                       "training": {k: v for k, v in c["training"].items() if not k.endswith("_path")}}
+    assert strip(a) == strip(b) and a["dataset"] != b["dataset"]
+    assert a["training"]["checkpoint_path"] == "checkpoints/wave_n/src_gw2.pt"
+    assert a["post_inference"] == [{"pool_path": "pool.npz", "out_csv": "runs/wave_n/qm8_src_gw2.csv"}]
+
+
+def test_fine_tune_is_the_raw_control_recipe_with_a_source_start():
+    from build_qm8_controls import control_config
+
+    template = _template("uma_fewshot_qm8cc2.yaml")
+    cfg = build.target_config(template, "ft_pbe2_d1_k100", "src_pbe2", "c/ctrl_d1_k100.npz", "runs/wave_n", "checkpoints/wave_n",
+                              "pool.npz")
+    raw = control_config(template, "ctrl_lo_d1_k100", "c/ctrl_d1_k100.npz", "lo", "runs/fewshot_qm8", "pool.npz")
+    assert cfg["training"]["init_checkpoint"] == "checkpoints/wave_n/src_pbe2.pt"
+    same = [k for k in raw["training"] if not k.endswith("_path")]
+    assert {k: cfg["training"][k] for k in same} == {k: raw["training"][k] for k in same}
+    assert cfg["dataset"] == raw["dataset"] and cfg["targets"] == raw["targets"] and cfg["loss"] == raw["loss"]
+    assert cfg["post_inference"][0]["out_csv"] == "runs/wave_n/qm8_ft_pbe2_d1_k100.csv"
+    assert set(build.TARGETS.values()) == set(build.SOURCES)
+
+
+def test_oe62h_draws_are_nested_seeded_and_stay_in_the_development_half():
+    dev = [f"OE62H:D{i:03d}" for i in range(287)]
+    draws = build.oe62h_dev_draws(dev)
+    assert len(draws) == 3 and all(sorted(d) == [25, 50, 100, 200] for d in draws)
+    for shots in draws:
+        assert all(shots[a] == shots[b][:a] for a, b in ((25, 50), (50, 100), (100, 200)))
+        assert set(shots[200]) <= set(dev) and len(set(shots[200])) == 200
+    assert draws[0][200] != draws[1][200] and build.oe62h_dev_draws(dev) == draws
+    assert build.oe62h_dev_draws(list(reversed(dev))) == draws  # the order of the input does not matter
+
+
+def test_oe62h_configs_keep_the_wave_f_recipe_and_the_raw_control_has_no_gw():
+    from build_oe62h_shots import run_config
+
+    template = _template("uma_fewshot_oe62h.yaml")
+    cfg = build.oe62h_gw_config(template, "oe62h_d0_k25", "d/oe62h_d0_k25.npz", "runs/wave_n", "checkpoints/wave_n")
+    old = run_config(template, "f0_k25", "d/oe62h_d0_k25.npz", "runs/fewshot_oe62h")
+    same = [k for k in old["training"] if not k.endswith("_path")]
+    assert {k: cfg["training"][k] for k in same} == {k: old["training"][k] for k in same}
+    assert cfg["shots"] == old["shots"] and cfg["aux"] == old["aux"] and cfg["loss"] == old["loss"] and cfg["targets"] == old["targets"]
+    assert cfg["post_inference"] == {"pool_path": template["post_inference"]["pool_path"], "out_csv": "runs/wave_n/ext_oe62h_d0_k25.csv"}
+
+    raw = build.oe62h_raw_config(template, "oe62h_raw_d0_k25", "d/oe62h_raw_d0_k25.npz", "runs/wave_n", "checkpoints/wave_n")
+    assert "aux" not in raw and "shots" not in raw and "init_checkpoint" not in raw["training"]
+    assert raw["targets"]["columns"] == [f"S{i}_eV" for i in range(1, 6)]
+    assert raw["dataset"] == {"packed_path": "d/oe62h_raw_d0_k25.npz"}
+    assert (raw["training"]["epochs"], raw["training"]["batch_size"], raw["training"]["checkpoint_metric"]) == (2, 8, "last_epoch")
+    assert raw["post_inference"]["out_csv"] == "runs/wave_n/ext_oe62h_raw_d0_k25.csv"
+
+
+def test_raw_training_file_tiles_the_shots_and_validates_on_them():
+    pool = {"numbers": np.array([6, 1, 8, 1, 1], dtype=np.uint8), "positions": np.arange(15, dtype=np.float32).reshape(5, 3),
+            "atom_offsets": np.array([0, 2, 5]), "molecule_key": np.array(["a", "b"])}
+    targets = {"a": [1.0, 2.0, 3.0, 4.0, 5.0], "b": [2.0, 3.0, 4.0, 5.0, 6.0]}
+    out = build.raw_training_file(["b", "a"], 5, pool, {"a": 0, "b": 1}, targets)
+    assert out["molecule_key"].tolist() == ["b", "a", "b", "a", "b", "b", "a"]
+    assert out["split"].tolist() == ["train"] * 5 + ["val"] * 2
+    assert out["targets"].shape == (7, 5) and out["targets"][0].tolist() == targets["b"]
+    assert out["atom_offsets"].tolist() == [0, 3, 5, 8, 10, 13, 16, 18]
