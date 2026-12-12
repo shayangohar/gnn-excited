@@ -29,7 +29,8 @@ def test_delta_arms_correct_a_cheap_base_and_the_control_curve_takes_the_better_
     rows = {"25": {"uma_finetune": 0.37, "uma_finetune_long": None}, "400": {"uma_finetune": 0.23, "uma_finetune_long": 0.19},
             "1600": {"uma_finetune": 0.20, "uma_finetune_long": 0.13}}
     assert report.best_control_curve(rows, 17234, 0.076) == [(25, 0.37), (400, 0.19), (1600, 0.13), (17234, 0.076)]
-    assert set(report.NEW_ON_TEST) == {"uma_finetune_long", "finetune_noreplay", *report.DELTA_ARMS}
+    assert set(report.NEVER_SCORED_ON_TEST) == {"uma_finetune_long", "finetune_noreplay", *report.DELTA_ARMS}
+    assert report.APPROVED_ON_TEST == ("uma_finetune_long",)  # the one arm the user approved for the locked half
 
 
 def _supervision_rows(gw2: float, pbe2: float, ci_pbe_minus_gw: list[float]) -> dict:
