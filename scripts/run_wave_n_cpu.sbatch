@@ -15,6 +15,7 @@
 # reports are read from $CODE (the roadmap-v5 worktree until that branch is merged).
 #   prep         tests; label files and configs (scripts/build_wave_n.py); the freeze check; CPU smoke runs of a
 #                source model, a fine-tune from it, an OE62H fine-tune and an OE62H raw control
+#   tests        the unit tests of the builder and of the report rules
 #   supervision  N1 report, QM8 development half
 #   qm8_dev      N2 Delta-learning arms and the wave J arms, QM8 development half (rehearsal of qm8_test)
 #   qm8_test     N3 (i): the one pass over the QM8 test half             (CONFIRM=1 required)
@@ -65,6 +66,7 @@ case "${PART:?set PART}" in
     smoke oe62h_d0_k25
     smoke oe62h_raw_d0_k25
     rm -f $S/*/smoke.pt ;;
+  tests)         use_venv; (cd $CODE && python -m pytest tests/test_wave_n.py tests/test_wave_n_reports.py -q -p no:cacheprovider) ;;
   supervision)   use_venv; python $CODE/scripts/supervision_report.py ;;
   qm8_dev)       use_venv; python $CODE/scripts/qm8_wave_n_report.py --half dev ;;
   qm8_test)      confirmed; use_venv; python $CODE/scripts/qm8_wave_n_report.py --half test --confirm-final ;;
@@ -73,7 +75,17 @@ case "${PART:?set PART}" in
   oe62h_dev)     use_venv; python $CODE/scripts/oe62h_locked_report.py --half dev ;;
   oe62h_test)    confirmed; use_venv; python $CODE/scripts/oe62h_locked_report.py --half test --confirm-final ;;
   method)        use_venv; python $CODE/scripts/method_disagreement_report.py ;;
-  selection)     use_venv; python $CODE/scripts/selection_study.py ;;
+  selection)
+    F=data/processed/uma_features/pool_uma_s   # raw UMA-S features of the external pool, for the fps_raw rule on OE62H
+    if [ ! -s $F.meta.npz ]; then
+      use_uma
+      python scripts/extract_uma_features.py --device cpu --num-workers 4 --batch-size 32 --pretrained --readout-layers 1 \
+        --packed data/processed/external_testsets/pool.npz --checkpoint checkpoints/uma/checkpoints/uma-s-1p2p1.pt --out $F
+      conda deactivate
+      export LD_LIBRARY_PATH=$ORIG_LD_LIBRARY_PATH
+    fi
+    use_venv
+    python $CODE/scripts/selection_study.py ;;
   *) echo "unknown PART $PART"; exit 1 ;;
 esac
 echo WAVE_N_${PART}_DONE
