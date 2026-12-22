@@ -74,11 +74,12 @@ def run_config(template: dict, name: str, source: str, manifest: str, split: str
 
 
 def smoke_config(cfg: dict, out_dir: str) -> dict:
-    """A CPU variant that finishes in a minute: one epoch, no W&B, outputs under out_dir."""
+    """A CPU variant that finishes in a minute: two epochs (the warmup needs fewer epochs than the run), no W&B,
+    outputs under out_dir."""
     out = copy.deepcopy(cfg)
     out["wandb"]["enabled"] = False
     t = out["training"]
-    t.update(device="cpu", epochs=1, checkpoint_path=f"{out_dir}/smoke.pt", metrics_csv_path=f"{out_dir}/smoke.metrics.csv",
+    t.update(device="cpu", epochs=2, checkpoint_path=f"{out_dir}/smoke.pt", metrics_csv_path=f"{out_dir}/smoke.metrics.csv",
              summary_json_path=f"{out_dir}/smoke.summary.json")
     t["dataloader"] = {"num_workers": 0}
     out["evaluation"] = {"predictions_csv_path": f"{out_dir}/dev_predictions.csv",

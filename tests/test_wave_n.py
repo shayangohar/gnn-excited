@@ -125,5 +125,7 @@ def test_visnet_configs_differ_only_in_the_encoder_source():
     assert (cfg["training"]["epochs"], cfg["training"]["batch_size"]) == (4, 8)
     assert cfg["evaluation"]["predictions_csv_path"] == "runs/wave_n/visnet/visnet_gw_d0_k25.dev_predictions.csv"
     tiny = visnet.smoke_config(cfg, "runs/wave_n/visnet/smoke/gw")
-    assert tiny["training"]["device"] == "cpu" and tiny["training"]["epochs"] == 1 and tiny["wandb"]["enabled"] is False
+    for c in (cfg, tiny):   # build_scheduler rejects warmup_epochs >= epochs
+        assert 0 < c["training"]["scheduler"]["warmup_epochs"] < c["training"]["epochs"]
+    assert tiny["training"]["device"] == "cpu" and tiny["training"]["epochs"] == 2 and tiny["wandb"]["enabled"] is False
     assert cfg["training"]["device"] == "cuda" and cfg["training"]["epochs"] == 4
