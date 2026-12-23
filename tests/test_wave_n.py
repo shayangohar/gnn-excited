@@ -129,3 +129,34 @@ def test_visnet_configs_differ_only_in_the_encoder_source():
         assert 0 < c["training"]["scheduler"]["warmup_epochs"] < c["training"]["epochs"]
     assert tiny["training"]["device"] == "cpu" and tiny["training"]["epochs"] == 2 and tiny["wandb"]["enabled"] is False
     assert cfg["training"]["device"] == "cuda" and cfg["training"]["epochs"] == 4
+
+
+def test_visnet_controls_change_one_thing_each():
+    import build_visnet_controls as controls
+    import build_wave_n_visnet as visnet
+
+    template = _template("pubchemqc_e20_enc_qm9gwbse_full_finetune_s17.yaml")
+    dirs = ("runs/wave_n/visnet", "checkpoints/wave_n")
+    plain = lambda c: {k: v for k, v in c.items() if k not in ("transfer", "wandb", "evaluation")} | {  # noqa: E731
+        "training": {k: v for k, v in c["training"].items() if not k.endswith("_path")}}
+    raw = visnet.run_config(template, "visnet_raw_d0_k400", "raw", "m.csv", "s.csv", *dirs)
+    long = controls.long_config(template, "visnet_rawlong_d0_k400", "m.csv", "s.csv", *dirs)
+    assert long["training"]["epochs"] == 8 * raw["training"]["epochs"] and "transfer" not in long
+    long["training"]["epochs"] = raw["training"]["epochs"]
+    assert plain(long) == plain(raw)
+
+    tddft = visnet.run_config(template, "visnet_tddft_d0_k25", "tddft", "m.csv", "s.csv", *dirs)
+    target = controls.target_config(template, "visnet_gw17_d0_k25", "checkpoints/wave_n/visnet_src17_gw.pt", "m.csv", "s.csv", *dirs)
+    assert plain(target) == plain(tddft)
+    assert target["transfer"] == {"checkpoint_path": "checkpoints/wave_n/visnet_src17_gw.pt", "mode": "encoder_finetune"}
+
+    a = controls.source_config(template, "visnet_src17_gw", "gw.csv", "gw_s.csv", *dirs)
+    b = controls.source_config(template, "visnet_src17_pbe", "pbe.csv", "pbe_s.csv", *dirs)
+    for cfg in (a, b):
+        assert "transfer" not in cfg and cfg["targets"]["columns"] == ["S1_eV", "S2_eV"]
+        t = cfg["training"]
+        assert (t["epochs"], t["batch_size"], t["scheduler"]) == (50, 16, template["training"]["scheduler"])
+        cfg["dataset"].update(manifest_path="x", split_path="x")
+    assert plain(a) == plain(b)
+    # the fine-tunes load the file their source writes
+    assert a["training"]["checkpoint_path"] == target["transfer"]["checkpoint_path"]

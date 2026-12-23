@@ -26,6 +26,8 @@
 #   method       N4 label-disagreement tables
 #   selection    N6 label-selection study
 #   visnet_prep, visnet_report   N5 second backbone (scripts/build_wave_n_visnet.py, visnet_supervision_report.py)
+#   visnet_controls_prep, visnet_controls_report   N5b: converged raw ViSNet and matched 17k sources
+#                (scripts/build_visnet_controls.py, visnet_controls_report.py)
 set -euo pipefail
 MAIN=/projects/bhzu/gnn-excited
 CODE=${CODE:-$MAIN}
@@ -100,6 +102,19 @@ case "${PART:?set PART}" in
       echo "SMOKE_OK $cfg"
     done ;;
   visnet_report) use_venv; python $CODE/scripts/visnet_supervision_report.py ;;
+  visnet_controls_prep)   # N5b: tests, manifests, configs, and a CPU chain: a source, a fine-tune from it, a long control
+    use_venv
+    (cd $CODE && python -m pytest tests/test_wave_n.py tests/test_wave_n_reports.py -q -p no:cacheprovider)
+    python $CODE/scripts/build_visnet_controls.py --smoke
+    for cfg in $(cat $R/visnet/smoke_controls/smoke.txt); do
+      python scripts/train_dimenet.py --config $cfg
+      d=$(dirname $cfg)
+      grep -q '"status": "completed"' $d/smoke.summary.json
+      test -s $d/dev_predictions.csv
+      echo "SMOKE_OK $cfg"
+    done
+    rm -f $R/visnet/smoke_controls/*/smoke.pt ;;
+  visnet_controls_report) use_venv; python $CODE/scripts/visnet_controls_report.py ;;
   *) echo "unknown PART $PART"; exit 1 ;;
 esac
 echo WAVE_N_${PART}_DONE

@@ -186,3 +186,48 @@ def test_visnet_report_reads_sorted_errors_and_judges_the_sources(tmp_path):
                     "gw_better_than_tddft_at_every_k": False}
     worse = report.verdicts({"25": rows([0.01, 0.03])})
     assert not worse["gw_not_worse_than_tddft_at_every_k"]
+
+
+def test_visnet_controls_interval_counts_the_draws():
+    import visnet_controls_report as report
+
+    rng = np.random.default_rng(1)
+    noise = rng.normal(0, 0.02, size=(3, 400))
+    same = report.joint_interval(noise - 0.05)
+    assert same[1] < 0                                                 # every draw agrees
+    split = report.joint_interval(noise + np.array([[-0.01], [0.0], [0.05]]))
+    assert split[0] < 0 < split[1]                                     # one draw of three carries the mean
+    a, b = np.full((3, 5, 2), 0.2), np.full((3, 5, 2), 0.25)
+    d = report.difference(a, b)
+    assert d["eV"] == pytest.approx(-0.05) and d["relative"] == pytest.approx(-0.2) and len(d["per_draw_eV"]) == 3
+
+
+def test_visnet_controls_convergence_and_reading_rules():
+    import visnet_controls_report as report
+
+    curve = lambda values: [{"val_energy_eV_mae": str(v)} for v in values]  # noqa: E731
+    flat = report.convergence(curve([0.5, 0.3, 0.2, 0.2, 0.198, 0.199, 0.2, 0.2]))
+    assert flat["converged"] and flat["best_epoch"] == 5 and flat["epochs"] == 8
+    assert not report.convergence(curve([0.5, 0.4, 0.35, 0.3, 0.28, 0.26, 0.22, 0.2]))["converged"]
+
+    def d(ev: float, per_draw: list[float], relative: float = -0.3) -> dict:
+        return {"eV": ev, "relative": relative, "per_draw_eV": per_draw, "ci95_draws_and_molecules": [ev - 0.01, ev + 0.01]}
+
+    def table(pbe_minus_gw: float) -> dict:
+        rows = {}
+        for k in ("25", "100", "400", "1600"):
+            diffs = {f"{a}_minus_raw_best": d(-0.1, [-0.1] * 3) for a in report.PRETRAINED}
+            diffs.update({"pbe17_minus_gw17": d(pbe_minus_gw, [pbe_minus_gw] * 3), "gw17_minus_gw": d(0.02, [0.02] * 3),
+                          "raw_long_minus_raw": d(-0.05, [-0.05] * 3)})
+            rows[k] = {"differences": diffs}
+        return rows
+
+    out = report.verdicts(table(-0.02))
+    assert out["supervision_reading"] == "td_pbe0_start_better_as_on_uma" and out["pbe17_better_pairs"] == "12 of 12"
+    assert out["S1_pbe17_not_worse_than_gw17_at_25_and_100"] and out["S3_gw17_worse_than_gw_from_100"]
+    assert all(out["L2_tddft_and_gw_beat_best_raw"].values()) and out["L1_long_cuts_raw_by_10pct_at_400_and_25pct_at_1600"]
+    assert report.verdicts(table(0.02))["supervision_reading"] == "gw_start_better_unlike_uma"
+    mixed = table(-0.02)
+    for k in ("400", "1600"):
+        mixed[k]["differences"]["pbe17_minus_gw17"] = d(0.01, [0.01] * 3)
+    assert report.verdicts(mixed)["supervision_reading"] == "no_detectable_difference"
