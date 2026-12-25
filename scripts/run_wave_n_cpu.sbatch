@@ -28,6 +28,9 @@
 #   visnet_prep, visnet_report   N5 second backbone (scripts/build_wave_n_visnet.py, visnet_supervision_report.py)
 #   visnet_controls_prep, visnet_controls_report   N5b: converged raw ViSNet and matched 17k sources
 #                (scripts/build_visnet_controls.py, visnet_controls_report.py)
+#   rawlong_prep, rawlong_dev, rawlong_test   TASK-404: longer raw UMA-S controls on OE62H and BS1500
+#                (scripts/build_raw_long.py, raw_long_report.py). rawlong_dev is the gate; rawlong_test is the one
+#                pass over both locked halves (CONFIRM=1 required)
 set -euo pipefail
 MAIN=/projects/bhzu/gnn-excited
 CODE=${CODE:-$MAIN}
@@ -115,6 +118,17 @@ case "${PART:?set PART}" in
     done
     rm -f $R/visnet/smoke_controls/*/smoke.pt ;;
   visnet_controls_report) use_venv; python $CODE/scripts/visnet_controls_report.py ;;
+  rawlong_prep)
+    use_venv
+    (cd $CODE && python -m pytest tests/test_raw_long.py tests/test_wave_n.py tests/test_wave_n_reports.py -q -p no:cacheprovider)
+    python $CODE/scripts/build_raw_long.py
+    deactivate
+    use_uma
+    smoke oe62h_rawlong_d0_k25
+    smoke bs1500_rawlong_d0_k25
+    rm -f $S/*rawlong*/smoke.pt ;;
+  rawlong_dev)   use_venv; python $CODE/scripts/raw_long_report.py --half dev ;;
+  rawlong_test)  confirmed; use_venv; python $CODE/scripts/raw_long_report.py --half test --confirm-final ;;
   *) echo "unknown PART $PART"; exit 1 ;;
 esac
 echo WAVE_N_${PART}_DONE
